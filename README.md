@@ -16,18 +16,15 @@ One Rust core with Python and Go wrappers for the Veeam Service Provider Console
 This project is an independent, open source client for the Veeam Service Provider Console (VSPC) <a href="https://helpcenter.veeam.com/docs/vac/rest/reference/vspc-rest.html">REST API</a>. It is not affiliated with, endorsed by, or sponsored by Veeam Software.
 <!-- Summary -->
 
-> **1.0.** This repository replaces [veeam-spc-python](https://github.com/Cenvora/veeam-spc-python) and the separate Go SDK. The PyPI package keeps the name `veeam-spc`; pin `veeam-spc<1` to stay on the 0.x code. [DESIGN.md](DESIGN.md) explains why, and what changes in 1.0.
+> **1.1.** This repository replaces [veeam-spc-python](https://github.com/Cenvora/veeam-spc-python) and the separate Go SDK. The PyPI package keeps the name `veeam-spc`, and 1.1 keeps the 0.x models and imports. [DESIGN.md](DESIGN.md) explains the design and lists what changed from 0.x.
 
 ## Why one core
 
 The HTTP client, login, token refresh, version negotiation and pagination are written once, in Rust. Each language wrapper is a thin layer over that core, so a new Veeam release means one change in one repository instead of one per language.
 
-| | veeam-spc 0.5 (Python) | veeam-spc 1.0 |
+| | veeam-spc 0.5 (Python) | veeam-spc 1.1 |
 | --- | --- | --- |
-| Installed, with dependencies | 77.9 MB, 15,925 files | 4.5 MB, 16 files |
-| Start to first result | 1,310 ms | 248 ms |
-| Peak memory | 100.1 MB | 42.4 MB |
-| Concurrent calls/s | 368 | 1,991 |
+| Installed, with dependencies | 77.9 MB, 15,925 files | to be measured |
 | API versions | one generated package per version | one operation table for all versions |
 | Languages | Python | Python, Go, Rust |
 
@@ -37,7 +34,7 @@ The HTTP client, login, token refresh, version negotiation and pagination are wr
 | Go ≥1.25 | `github.com/Cenvora/veeam-spc/go/vspc` | C ABI library loaded with purego (no cgo) |
 | Rust | `veeam-spc-core` crate | native |
 
-[benchmarks/](benchmarks/README.md) compares 0.5.0 and 1.0 on startup, memory, latency and CPU.
+[benchmarks/](benchmarks/README.md) compares 0.5.0 and 1.1 on startup, memory, latency and CPU.
 
 ## Supported Versions
 
@@ -91,23 +88,26 @@ maturin develop            # builds the Rust core and installs the Python packag
 ### Python
 
 #### Create a client and connect
+The client keeps the 0.x API: build it, then `connect()` (or let the first call connect).
+
 ```python
 import asyncio
 from veeam_spc import VeeamClient
 
 
 async def main():
-    vspc = await VeeamClient.connect(
+    vspc = VeeamClient(
         "https://vspc.example.com:1280",
-        "administrator",
-        "SuperSecretPassword",
-        verify_tls=False,  # VSPC ships a self-signed certificate
+        verify_ssl=False,  # VSPC ships a self-signed certificate
+        username="administrator",
+        password="SuperSecretPassword",
     )
+    await vspc.connect()
     print(vspc.api_version)  # from the server's release, e.g. "3.8"
 
     # use the client...
 
-    await vspc.logout()
+    await vspc.close()
 
 
 asyncio.run(main())
@@ -116,13 +116,13 @@ asyncio.run(main())
 `VeeamClient` is also an async context manager that logs out on exit:
 
 ```python
-async with await VeeamClient.connect(base_url, username, password) as vspc:
+async with VeeamClient(base_url, username=username, password=password) as vspc:
     ...
 ```
 
-If you leave `api_version` unset, the client reads the console release from `GET /api/v3/about` after logging in and uses the API version that release serves (a console newer than this library gets the newest version it knows). Pass `api_version="3.6.2"` to pin one. Every request sends it in the `X-Client-Version` header. Instead of `verify_tls=False`, you can trust the server's own certificate with `ca_pem="-----BEGIN CERTIFICATE-----..."`.
+If you leave `api_version` unset, the client reads the console release from `GET /api/v3/about` after logging in and uses the API version that release serves (a console newer than this library gets the newest version it knows). Pass `api_version="3.6.2"` to pin one. Every request sends it in the `X-Client-Version` header. `verify_ssl` takes `True`, `False`, a CA bundle path or an `ssl.SSLContext`, as in 0.x; `ca_pem="-----BEGIN CERTIFICATE-----..."` trusts a certificate given as text.
 
-To log in with an API key instead of a password, pass `api_key="..."` and leave out the username and password. The key is sent as a bearer token and never refreshed.
+To log in with an API key (or an existing access token) instead of a password, pass `token="..."` and leave out the username and password. It is sent as a bearer token and never refreshed.
 
 #### Timeouts
 Every request times out after 30 seconds by default. Pass `timeout=` in seconds to change it.
@@ -134,7 +134,7 @@ Every request times out after 30 seconds by default. Pass `timeout=` in seconds 
 ```python
 from veeam_spc import detect_rest_api
 
-endpoint = await detect_rest_api("vspc.example.com", verify_tls=False)
+endpoint = await detect_rest_api("vspc.example.com", verify_ssl=False)
 if endpoint:
     print(endpoint.port)  # e.g. 1280
     base_url = f"https://vspc.example.com{endpoint.base_url_suffix}"
@@ -150,28 +150,24 @@ supports("3.7", "get_companies", "limit")  # True
 ```
 
 #### Call an API endpoint
-Every operation is a method named after its operation ID in snake_case. Path parameters can be positional, and everything else is a keyword argument. Results are plain JSON, exactly as the server sends them: VSPC wraps every answer as `{"data": ..., "meta": {"pagingInfo": ...}, "errors": [...]}`.
-
-```python
-about = await vspc.get_about_information()
-company = await vspc.get_company("c0ffee00-0000-0000-0000-000000000000")
-page = await vspc.get_companies(limit=100, filter_='[{"property":"name","operation":"contains","value":"Contoso"}]')
-created = await vspc.create_company(body={...})
-```
-
-Generated stubs type every method, argument and result. Responses and request bodies are `TypedDict`s from `veeam_spc.models`, and enums are string `Literal`s. A type checker such as [ty](https://github.com/astral-sh/ty) or pyright then catches a misspelt key, a wrong enum value or a bad body before the call is made. At runtime they are still plain dicts, so the typing costs nothing:
+Every operation is a method named after its operation ID in snake_case. Path parameters can be positional, and everything else is a keyword argument. Results are Pydantic models from `veeam_spc.models`, with the same class, field and enum names as 0.x. VSPC wraps every answer in an envelope, so a call returns a model such as `models.GetCompanyResponse200` with `.data`, `.meta.paging_info` and `.errors`:
 
 ```python
 from veeam_spc import models
 
-companies: list[models.Company] = await vspc.get_companies_all()
-status = companies[0]["status"]  # "Active", "Disabled", "Expired", ...
+company = await vspc.get_company("c0ffee00-0000-0000-0000-000000000000")  # models.GetCompanyResponse200
+print(company.data.name, company.data.status)  # snake_case fields; UUIDs, datetimes and enums are parsed
+created = await vspc.create_company(body=models.CompanyInput(...))  # models.CreateCompanyResponse200
 ```
 
-Keys keep the server's camelCase (`company["instanceUid"]`), and dates, UUIDs and enums stay strings, exactly as they arrive. A parameter named after a Python keyword gets a trailing underscore (`filter_=`). You can also call any operation by name: `await vspc.call("GetCompanies", {"limit": 50})`.
+Request bodies can be models or plain dicts. A parameter named after a Python keyword gets a trailing underscore (`filter_=`).
+
+Models accept and keep fields the spec doesn't list (`company.data.additional_properties`, `company.data["newField"]`), and enums accept values the spec doesn't list yet, so a newer server doesn't break parsing. If the server sends a value that contradicts the spec (a string where the spec says a number, say), that value is dropped to `None` with a warning instead of failing the whole call. `to_dict()` and `from_dict()` convert to and from the server's camelCase JSON. To skip the models, `call_raw("get_company", {"companyUid": uid})` and `call_all_raw(...)` return plain JSON.
+
+Code written for 0.x keeps working: `from veeam_spc.v3_7.models import Company`, `from veeam_spc.v3_7.api.companies import get_companies` with `await vspc.call(get_companies.asyncio, ...)`, `vspc.api("companies")`, `veeam_spc.discovery` and `VeeamAuthenticationError` all resolve to the new classes. The one difference: a failed call raises (see Errors below) instead of returning an error model.
 
 #### Pagination
-List operations take `offset` and `limit` (up to 500) and return one page, with the total in `meta.pagingInfo`. Every paginated operation has an `_all` twin that follows the pages for you and returns the combined `data`:
+List operations take `offset` and `limit` (up to 500) and return one page, with the total in `.meta.paging_info`. Every paginated operation has an `_all` twin that follows the pages for you and returns the combined `data` as a list of models (`list[models.Company]`):
 
 ```python
 page = await vspc.get_companies(limit=50, offset=0)
@@ -210,18 +206,25 @@ if err != nil {
 }
 defer c.Logout(ctx)
 
-var company struct {
-    Data struct{ InstanceUID string `json:"instanceUid"`; Name string }
-}
-err = c.CallInto(ctx, vspc.OpGetCompany, vspc.Params{"companyUid": uid}, nil, &company)
+// One typed method per operation, named after its operationId, returning structs from vspc/models.
+company, err := c.GetCompany(ctx, uid, nil) // *models.GetCompanyResponse200
+fmt.Println(*company.Data.Name)
 
-companies, err := c.CallAll(ctx, vspc.OpGetCompanies, nil)
+// Optional query parameters go in a <Name>Params struct.
+page, err := c.GetCompanies(ctx, &vspc.GetCompaniesParams{Limit: vspc.Ptr(int64(50))}) // *models.GetCompaniesResponse200
+
+// <Name>All follows the pagination for you and returns every item.
+companies, err := c.GetCompaniesAll(ctx, nil) // []models.Company
 
 // Find the REST API port without credentials (nil ports means 1280).
 endpoint, err := vspc.DetectRESTAPI(ctx, "vspc.example.com", nil, vspc.ProbeOptions{InsecureSkipVerify: true})
 ```
 
 To log in with an API key, set `APIKey` instead of a username and password.
+
+Each method's doc comment names the HTTP route and the first API version that has it; calling it against an older server returns a `not_in_version` error.
+
+Fields are pointers, so a field the server left out is `nil`. Date-time fields are `models.Time`, which embeds `time.Time`, reads timestamps with or without a zone, and keeps text it can't parse in `Raw`. When a server sends a value of the wrong type for a field, the call still succeeds: that field is left zero and `Config.OnSpecMismatch` is called, or a warning is logged with `log/slog` if it's nil. The untyped `Call`, `CallInto` and `CallAll` (`json.RawMessage`) take the same operations.
 
 Errors are `*vspc.Error` values. Each has a `Kind`: `api`, `auth`, `session`, `not_in_version`, `unsupported`, `transport` or `argument`. API errors also carry `Status` and `Code`.
 

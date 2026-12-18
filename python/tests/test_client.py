@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import threading
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, ClassVar
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 import veeam_spc
-from veeam_spc import ApiError, ArgumentError, AuthError, NotInVersionError, SessionError, VeeamClient
-from veeam_spc.models import CompanyInput
+from veeam_spc import ApiError, ArgumentError, AuthError, NotInVersionError, SessionError, VeeamClient, models
 
-COMPANIES = [{"instanceUid": f"c{i}", "name": f"company {i}"} for i in range(5)]
+COMPANIES = [{"instanceUid": f"00000000-0000-0000-0000-00000000000{i}", "name": f"company {i}"} for i in range(5)]
+C0, C1, C2 = (c["instanceUid"] for c in COMPANIES[:3])
+NEW = "00000000-0000-0000-0000-0000000000aa"
+MISSING = "00000000-0000-0000-0000-000000000042"
 REVOKED = "revoked"  # a company the mock answers with 401 even after a fresh login
 API_KEY = "key-1"
 
@@ -55,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(400, {"error": "invalid_grant", "error_description": "bad credentials"})
         elif self.path.startswith("/api/v3/organizations/companies") and self._authed():
-            self._send(200, {"data": {"instanceUid": "new", **json.loads(body)}})
+            self._send(200, {"data": {"instanceUid": NEW, **json.loads(body)}})
         elif not self.path.startswith("/api/v3/organizations/companies"):
             self._send(404, failure(404, "no route"))
 
@@ -101,12 +105,31 @@ def server():
 
 
 async def connect(url: str, version: str = "3.7") -> VeeamClient:
-    return await VeeamClient.connect(url, "svc", "pw", api_version=version)
+    return await VeeamClient(url, version, username="svc", password="pw").connect()
 
 
 def test_module_metadata():
     assert veeam_spc.KNOWN_VERSIONS == ["3.5.1", "3.6", "3.6.1", "3.6.2", "3.7", "3.8"]
-    assert "get_companies_all" in dir(VeeamClient.__new__(VeeamClient))
+    assert "get_companies_all" in dir(VeeamClient("vspc", username="u", password="p"))
+    with pytest.raises(ValueError, match=r"9\.9"):
+        VeeamClient("vspc", "9.9", username="u", password="p")
+
+
+def test_0x_constructor_signature():
+    # 0.x: (host, api_version, verify_ssl, username, password, token, timeout)
+    client = VeeamClient("https://vspc:1280/api/v3/", "3.7", False, "u", "p", None, 12.0)
+    assert client.api_version == "3.7"
+    assert client.timeout == 12.0
+    assert client.host == "https://vspc:1280"
+    assert VeeamClient._normalize_host("https://vspc/api") == "https://vspc"
+    with pytest.raises(ValueError, match="either 'token' or both"):
+        VeeamClient("vspc", "3.7", username="u")
+    from veeam_spc.client import VeeamAuthenticationError
+    from veeam_spc.versions import VERSION_TO_PACKAGE
+
+    assert VeeamAuthenticationError is AuthError
+    assert issubclass(VeeamAuthenticationError, PermissionError)
+    assert VERSION_TO_PACKAGE["3.6.2"] == "veeam_spc.v3_6_2"
 
 
 def test_supports_tracks_operation_and_parameter_versions():
@@ -134,23 +157,28 @@ async def test_login_is_a_form_password_grant(server):
 
 async def test_bad_password_is_auth_error(server):
     with pytest.raises(AuthError):
-        await VeeamClient.connect(server, "svc", "wrong", api_version="3.7")
+        await VeeamClient(server, "3.7", username="svc", password="wrong").connect()
 
 
-async def test_api_key_skips_login(server):
-    vspc = await VeeamClient.connect(server, api_key=API_KEY, api_version="3.7")
-    assert (await vspc.get_company("c1"))["data"]["name"] == "company 1"
-    assert [e[1] for e in Handler.log] == ["/api/v3/organizations/companies/c1"]
+async def test_token_skips_login(server):
+    vspc = await VeeamClient(server, "3.7", token=API_KEY).connect()
+    company = (await vspc.get_company(C1)).data
+    assert company is not None
+    assert company.name == "company 1"
+    assert [e[1] for e in Handler.log] == [f"/api/v3/organizations/companies/{C1}"]
     assert Handler.log[0][2]["authorization"] == f"Bearer {API_KEY}"
 
 
 async def test_snake_case_methods_and_positional_path_param(server):
     vspc = await connect(server)
     assert vspc.api_version == "3.7"
-    company = await vspc.get_company("c2")
-    assert company == {"data": {"instanceUid": "c2", "name": "company 2"}}
+    company = await vspc.get_company(C2)
+    assert isinstance(company, models.GetCompanyResponse200)
+    assert isinstance(company.data, models.Company)
+    assert (company.data.instance_uid, company.data.name) == (uuid.UUID(C2), "company 2")
+    assert company.to_dict() == {"data": COMPANIES[2]}
     method, path, headers, _ = Handler.log[-1]
-    assert (method, path) == ("GET", "/api/v3/organizations/companies/c2")
+    assert (method, path) == ("GET", f"/api/v3/organizations/companies/{C2}")
     assert headers["authorization"] == "Bearer t1"
     assert headers["x-client-version"] == "3.7"
 
@@ -158,7 +186,8 @@ async def test_snake_case_methods_and_positional_path_param(server):
 async def test_all_variant_follows_pagination(server):
     vspc = await connect(server)
     companies = await vspc.get_companies_all(filter_='[{"property":"name","operation":"contains","value":"c"}]')
-    assert companies == COMPANIES
+    assert all(isinstance(c, models.Company) for c in companies)
+    assert [c.to_dict() for c in companies] == COMPANIES
     first = parse_qs(urlparse(Handler.log[1][1]).query)
     assert "filter" in first
     assert len([e for e in Handler.log if e[1].startswith("/api/v3/organizations/companies?")]) == 3
@@ -166,15 +195,21 @@ async def test_all_variant_follows_pagination(server):
 
 async def test_body_keyword(server):
     vspc = await connect(server)
-    req: CompanyInput = {"organizationInput": {"name": "acme"}}  # ty: ignore[missing-typed-dict-key]
+    req = models.CompanyInput.from_dict({"organizationInput": {"name": "acme"}})
     created = await vspc.create_company(body=req)
-    assert created == {"data": {"instanceUid": "new", **req}}
+    assert isinstance(created, models.CreateCompanyResponse200)
+    assert created.data is not None
+    assert created.data.instance_uid == uuid.UUID(NEW)
+    assert created.data["organizationInput"] == {"name": "acme"}
+    assert json.loads(Handler.log[-1][3]) == {"organizationInput": {"name": "acme"}}
+    raw = await vspc.call_raw("create_company", body={"organizationInput": {"name": "raw"}})
+    assert raw["data"]["organizationInput"] == {"name": "raw"}
     assert Handler.log[-1][:2] == ("POST", "/api/v3/organizations/companies")
 
 
 async def test_required_query_param(server):
     vspc = await connect(server)
-    await vspc.delete_company("c1", True)
+    await vspc.delete_company(C1, True)
     method, path, _, _ = Handler.log[-1]
     assert method == "DELETE"
     assert parse_qs(urlparse(path).query) == {"removeAllAgents": ["true"]}
@@ -183,11 +218,11 @@ async def test_required_query_param(server):
 async def test_api_error_carries_status_and_code(server):
     vspc = await connect(server)
     with pytest.raises(ApiError) as exc:
-        await vspc.get_company("c42")
+        await vspc.get_company(MISSING)
     assert exc.value.status == 404
     assert exc.value.code == "1040"
-    assert exc.value.message == "company c42 not found"
-    assert exc.value.body == failure(1040, "company c42 not found")
+    assert exc.value.message == f"company {MISSING} not found"
+    assert exc.value.body == failure(1040, f"company {MISSING} not found")
 
 
 async def test_operation_not_in_server_version(server):
@@ -210,11 +245,11 @@ async def test_argument_errors(server):
 
 async def test_context_manager_logs_out_locally(server):
     async with await connect(server) as vspc:
-        await vspc.get_company("c0")
+        await vspc.get_company(C0)
         calls = len(Handler.log)
     assert len(Handler.log) == calls  # VSPC has no revoke endpoint: logging out sent nothing
-    await vspc.get_company("c0")  # the token was forgotten, so this logs in again
-    assert [path for _, path, *_ in Handler.log[calls:]] == ["/api/v3/token", "/api/v3/organizations/companies/c0"]
+    await vspc.get_company(C0)  # the token was forgotten, so this logs in again
+    assert [path for _, path, *_ in Handler.log[calls:]] == ["/api/v3/token", f"/api/v3/organizations/companies/{C0}"]
 
 
 async def test_detect_rest_api_none_and_endpoint_shape():
@@ -227,8 +262,23 @@ async def test_detect_rest_api_none_and_endpoint_shape():
 
 
 async def test_connect_maps_server_release_to_api_version(server):
-    async with await VeeamClient.connect(server, "svc", "pw", timeout=5.5) as vspc:
+    async with VeeamClient(server, username="svc", password="pw", timeout=5.5) as vspc:
+        await vspc.connect()
         assert vspc.api_version == "3.6.2"  # VSPC 9.2
+
+
+async def test_0x_discovery(server):
+    from veeam_spc import discovery
+
+    assert discovery.newest_first(["3.6", "3.10", "3.6.1"]) == ["3.10", "3.6.1", "3.6"]
+    assert discovery.oldest_first(["3.7", "3.5.1"]) == ["3.5.1", "3.7"]
+    assert discovery.api_version_for_server("9.2.0.32907") == "3.6.2"
+    assert discovery.api_version_for_server("9.4.1.100") == "3.8"
+    assert discovery.api_version_for_server("10.0") == "3.8"
+    assert discovery.api_version_for_server("8.0") is None
+    assert await discovery.detect_server_version(server, username="svc", password="pw") == "9.2.0.32907"
+    assert await discovery.detect_api_version(server, token=API_KEY) == "3.6.2"
+    assert await discovery.detect_api_version(server, username="svc", password="wrong") is None
 
 
 async def test_second_401_is_session_error(server):
@@ -250,3 +300,21 @@ def test_supports_compares_versions_numerically_and_rejects_junk():
     assert veeam_spc.supports("v3.6.1", "get_about_information")
     assert veeam_spc.supports("3.6.0", "get_about_information")
     assert not veeam_spc.supports("latest", "get_about_information")
+
+
+def test_0x_import_paths():
+    # Served by a meta-path finder, so type checkers cannot see them: import by name.
+    v = "veeam_spc.v3_7"
+    companies = importlib.import_module(f"{v}.api.companies").get_companies
+    assert callable(companies.asyncio)
+    assert importlib.import_module(f"{v}.models").Company is models.Company
+    assert importlib.import_module(f"{v}.models.company").Company is models.Company
+    assert issubclass(importlib.import_module(f"{v}.errors").UnexpectedStatus, ApiError)
+
+
+async def test_0x_call_ignores_client_owned_kwargs(server):
+    vspc = await connect(server)
+    fn = vspc.api("companies").get_companies
+    page = await vspc.call(fn, limit=2, x_client_version="3.7", x_request_id="r1")
+    assert isinstance(page, models.GetCompaniesResponse200)
+    assert [c.name for c in page.data] == ["company 0", "company 1"]

@@ -2,11 +2,15 @@
 //
 // It is a thin wrapper over the shared Rust core (the same one the Python
 // package uses), loaded at run time without cgo. Operations are called by
-// their OpenAPI operation id; the Op* constants list every one:
+// typed methods named after their OpenAPI operation ids, with request and
+// response types in the models package:
 //
 //	c, err := vspc.Connect(ctx, vspc.Config{BaseURL: "https://vspc:1280", Username: u, Password: p})
-//	var tpl struct{ ID, Name string }
-//	err = c.CallInto(ctx, vspc.OpAlarms_GetAlarmTemplate, vspc.Params{"alarmTemplateId": id}, nil, &tpl)
+//	companies, err := c.GetCompaniesAll(ctx, nil)
+//	fmt.Println(*companies[0].Name)
+//
+// Call, CallInto and CallAll run any operation by id (the Op* constants) with
+// untyped parameters and raw JSON, for operations newer than this build.
 //
 // The library is looked up in VEEAM_SPC_LIB, then next to the executable, then
 // on the system's library search path.
@@ -42,6 +46,11 @@ type Config struct {
 	// CAPEM is extra PEM CA certificate(s) to trust, e.g. the VSPC server's own.
 	CAPEM   string
 	Timeout time.Duration // per request; zero means 30s
+	// OnSpecMismatch is called when a typed method's response has a value of a
+	// different type than the API spec says (that field is left empty or zero
+	// and the rest of the response still decodes). It reports the first such
+	// field per response. nil logs a warning with slog.
+	OnSpecMismatch func(op string, err error)
 }
 
 // Error is any failure reported by the core. Kind is one of api, auth,
@@ -168,6 +177,7 @@ func Supports(apiVersion, operation, parameter string) (bool, error) {
 type Client struct {
 	handle     uint64
 	apiVersion string
+	onMismatch func(op string, err error)
 }
 
 // Connect logs in to the server.
@@ -212,7 +222,7 @@ func Connect(ctx context.Context, cfg Config) (*Client, error) {
 	if err := take(lib.connect(text), &res); err != nil {
 		return nil, err
 	}
-	return &Client{handle: res.Handle, apiVersion: res.APIVersion}, nil
+	return &Client{handle: res.Handle, apiVersion: res.APIVersion, onMismatch: cfg.OnSpecMismatch}, nil
 }
 
 // APIVersion is the API version (X-Client-Version) this session speaks.

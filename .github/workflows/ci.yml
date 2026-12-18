@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache: false
       - run: python codegen/gen.py
       - name: Fail if regeneration changed anything
         run: |
@@ -47,7 +51,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install ruff ty pytest  # ty resolves the test imports
+      - run: pip install ruff ty pytest "pydantic>=2.11,<3"  # ty resolves these imports
       - run: ruff format --check .
       - run: ruff check .
       # Settings in pyproject.toml; covers the hand-written code and the generated stubs.
@@ -87,7 +91,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build the wheel
         run: |
-          python -m pip install --upgrade pip maturin pytest pytest-asyncio
+          python -m pip install --upgrade pip maturin pytest pytest-asyncio "pydantic>=2.11,<3"
           maturin build --release --out dist
         shell: bash
       - name: Install it and run the tests

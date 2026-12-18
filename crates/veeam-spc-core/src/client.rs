@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 
 use reqwest::{Method, StatusCode};
 use serde::Deserialize;
+use serde_json::value::RawValue;
 use serde_json::{Map, Value};
 use tokio::sync::Mutex;
 use url::Url;
@@ -175,6 +176,19 @@ impl Client {
         params: &Map<String, Value>,
         body: Option<&Value>,
     ) -> Result<Value> {
+        let raw = self.call_raw(op, params, body).await?;
+        Ok(serde_json::from_slice(&raw)?)
+    }
+
+    /// Like [`call`](Self::call), but returns the response body as checked JSON bytes
+    /// (`null` when the operation returns nothing), so a wrapper can hand them on
+    /// without building and re-encoding a [`Value`].
+    pub async fn call_raw(
+        &self,
+        op: &str,
+        params: &Map<String, Value>,
+        body: Option<&Value>,
+    ) -> Result<Vec<u8>> {
         let op = Operation::find(op).ok_or_else(|| Error::UnknownOperation(op.to_string()))?;
         let req = self.prepare(op, params, body)?;
         let token = self.access_token().await?;
@@ -204,6 +218,25 @@ impl Client {
 
     /// Call a paginated operation and return the `data` items of every page.
     pub async fn call_all(&self, op_name: &str, params: &Map<String, Value>) -> Result<Vec<Value>> {
+        let raw = self.call_all_raw(op_name, params).await?;
+        Ok(serde_json::from_slice(&raw)?)
+    }
+
+    /// Like [`call_all`](Self::call_all), but returns the items as one JSON array in bytes,
+    /// copied from the pages without building a [`Value`] for each.
+    pub async fn call_all_raw(
+        &self,
+        op_name: &str,
+        params: &Map<String, Value>,
+    ) -> Result<Vec<u8>> {
+        /// The parts of a page `call_all_raw` reads; items stay unparsed.
+        #[derive(Deserialize)]
+        struct Page<'a> {
+            #[serde(borrow)]
+            data: Option<&'a RawValue>,
+            // Loose type: an odd total must not cost the page its items.
+            meta: Option<Value>,
+        }
         let op =
             Operation::find(op_name).ok_or_else(|| Error::UnknownOperation(op_name.to_string()))?;
         if !op.is_paginated() {
@@ -217,12 +250,14 @@ impl Client {
             .clamp(1, DEFAULT_PAGE);
         params.insert("limit".into(), page.into());
         let mut offset = params.get("offset").and_then(Value::as_u64).unwrap_or(0);
-        let mut items = Vec::new();
+        let mut items = b"[".to_vec();
+        let mut first = true;
         loop {
             params.insert("offset".into(), offset.into());
-            let mut result = self.call(op.id, &params, None).await?;
-            let page_items = match result.get_mut("data").map(Value::take) {
-                Some(Value::Array(page_items)) => page_items,
+            let raw = self.call_raw(op.id, &params, None).await?;
+            let result: Option<Page<'_>> = serde_json::from_slice(&raw).ok();
+            let page_items: Vec<&RawValue> = match result.as_ref().and_then(|r| r.data) {
+                Some(r) if r.get().starts_with('[') => serde_json::from_str(r.get())?,
                 _ => {
                     return Err(Error::Unsupported(format!(
                         "{} response has no data array",
@@ -230,20 +265,30 @@ impl Client {
                     )));
                 }
             };
+            for item in &page_items {
+                if !first {
+                    items.push(b',');
+                }
+                first = false;
+                items.extend_from_slice(item.get().as_bytes());
+            }
             let got = page_items.len() as u64;
-            items.extend(page_items);
             offset += got;
             // Stop at the total the server reports, or on a short page (the server may
             // cap the limit below ours, so a short page only counts when it is empty or
             // there is no total to go by).
             let total = result
-                .pointer("/meta/pagingInfo/total")
+                .as_ref()
+                .and_then(|r| r.meta.as_ref())
+                .and_then(|m| m.pointer("/pagingInfo/total"))
                 .and_then(Value::as_u64);
-            match total {
-                Some(total) if got == 0 || offset >= total => return Ok(items),
-                Some(_) => {}
-                None if got == 0 || got < page => return Ok(items),
-                None => {}
+            let done = match total {
+                Some(total) => got == 0 || offset >= total,
+                None => got == 0 || got < page,
+            };
+            if done {
+                items.push(b']');
+                return Ok(items);
             }
         }
     }
@@ -582,15 +627,17 @@ async fn api_key_refused(resp: reqwest::Response) -> Error {
     }
 }
 
-async fn read_response(op: &Operation, resp: reqwest::Response) -> Result<Value> {
+async fn read_response(op: &Operation, resp: reqwest::Response) -> Result<Vec<u8>> {
     if !resp.status().is_success() {
         return Err(api_error(resp).await);
     }
     let bytes = resp.bytes().await?;
     if bytes.is_empty() || op.response == ResponseKind::Empty {
-        return Ok(Value::Null);
+        return Ok(b"null".to_vec());
     }
-    Ok(serde_json::from_slice(&bytes)?)
+    // Check the body is JSON without building it, so bad bodies still fail here.
+    serde_json::from_slice::<serde::de::IgnoredAny>(&bytes)?;
+    Ok(Vec::from(bytes))
 }
 
 async fn api_error(resp: reqwest::Response) -> Error {

@@ -9,6 +9,11 @@ use pythonize::{depythonize, pythonize};
 use serde_json::{Map, Value};
 use veeam_spc_core::{self as core, Operation};
 
+/// Serialize a response for `call_json`; bytes are built while attached to Python.
+fn to_bytes(raw: &[u8]) -> PyResult<Py<PyAny>> {
+    Python::attach(|py| Ok(pyo3::types::PyBytes::new(py, raw).into_any().unbind()))
+}
+
 /// Turn a core error into the matching `veeam_spc.errors` exception.
 fn to_py(err: core::Error) -> PyErr {
     Python::attach(|py| {
@@ -113,7 +118,7 @@ impl Client {
         self.inner.api_version().to_string()
     }
 
-    /// `await client.call("Alarms_GetAlarmTemplate", {"alarmTemplateId": ...}, body=None)`
+    /// `await client.call("GetCompany", {"companyUid": ...}, body=None)`
     #[pyo3(signature = (op, params=None, body=None))]
     fn call<'py>(
         &self,
@@ -147,6 +152,44 @@ impl Client {
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
             let items = inner.call_all(&op, &params).await.map_err(to_py)?;
             to_object(Value::Array(items))
+        })
+    }
+
+    /// Like `call`, but the response is returned as JSON bytes (`b"null"` when empty),
+    /// so the Python side can validate it straight into a model.
+    #[pyo3(signature = (op, params=None, body=None))]
+    fn call_json<'py>(
+        &self,
+        py: Python<'py>,
+        op: String,
+        params: Option<&Bound<'py, PyDict>>,
+        body: Option<&Bound<'py, PyAny>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let params = params_map(params)?;
+        let body: Option<Value> = body.map(|b| depythonize(b)).transpose()?;
+        let inner = self.inner.clone();
+        pyo3_async_runtimes::tokio::future_into_py(py, async move {
+            let raw = inner
+                .call_raw(&op, &params, body.as_ref())
+                .await
+                .map_err(to_py)?;
+            to_bytes(&raw)
+        })
+    }
+
+    /// Like `call_all`, but the concatenated items come back as one JSON array in bytes.
+    #[pyo3(signature = (op, params=None))]
+    fn call_all_json<'py>(
+        &self,
+        py: Python<'py>,
+        op: String,
+        params: Option<&Bound<'py, PyDict>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let params = params_map(params)?;
+        let inner = self.inner.clone();
+        pyo3_async_runtimes::tokio::future_into_py(py, async move {
+            let raw = inner.call_all_raw(&op, &params).await.map_err(to_py)?;
+            to_bytes(&raw)
         })
     }
 

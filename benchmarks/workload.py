@@ -45,11 +45,12 @@ async def make():
             return len(r.data)
 
         return vc, companies
-    vc = await VeeamClient.connect(BASE, "u", "p", api_version=VER, verify_tls=False)
+    vc = VeeamClient(BASE, VER, verify_ssl=False, username="u", password="p")
+    await vc.connect()
 
     async def companies():
-        r = await vc.get_companies(limit=200, offset=0)
-        return len(r["data"])
+        r = await vc.get_companies(limit=200, offset=0)  # models.GetCompaniesResponse200
+        return len(r.data)
 
     return vc, companies
 

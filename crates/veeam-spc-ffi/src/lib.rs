@@ -68,6 +68,23 @@ fn argument_error(message: String) -> Value {
     json!({ "kind": "argument", "message": message })
 }
 
+/// Like [`respond`], for a body the core has already checked is JSON: it is spliced
+/// into `{"ok": ...}` as is, not parsed and re-encoded.
+fn respond_raw(f: impl FnOnce() -> Result<Vec<u8>, Value>) -> *mut c_char {
+    match catch_unwind(AssertUnwindSafe(f)) {
+        Ok(Ok(raw)) => {
+            let mut out = Vec::with_capacity(raw.len() + 7);
+            out.extend_from_slice(b"{\"ok\":");
+            out.extend_from_slice(&raw);
+            out.push(b'}');
+            // Valid JSON has no raw NUL byte, so this only fails on a broken core.
+            CString::new(out).map_or(std::ptr::null_mut(), CString::into_raw)
+        }
+        Ok(Err(e)) => respond(|| Err(e)),
+        Err(_) => respond(|| Err(json!({ "kind": "other", "message": "panic inside veeam-spc" }))),
+    }
+}
+
 /// Runs `f`, turning its outcome (or a panic) into an owned JSON C string.
 fn respond(f: impl FnOnce() -> Outcome) -> *mut c_char {
     let envelope = match catch_unwind(AssertUnwindSafe(f)) {
@@ -210,7 +227,7 @@ pub unsafe extern "C" fn vspc_call(
     params_json: *const c_char,
     body_json: *const c_char,
 ) -> *mut c_char {
-    respond(|| {
+    respond_raw(|| {
         // SAFETY: forwarded from the caller.
         let (op, params, body) = unsafe {
             (
@@ -221,7 +238,7 @@ pub unsafe extern "C" fn vspc_call(
         };
         let client = client(handle)?;
         runtime()
-            .block_on(client.call(op, &params, body.as_ref()))
+            .block_on(client.call_raw(op, &params, body.as_ref()))
             .map_err(|e| error_json(&e))
     })
 }
@@ -236,7 +253,7 @@ pub unsafe extern "C" fn vspc_call_all(
     op: *const c_char,
     params_json: *const c_char,
 ) -> *mut c_char {
-    respond(|| {
+    respond_raw(|| {
         // SAFETY: forwarded from the caller.
         let (op, params) = unsafe {
             (
@@ -246,8 +263,7 @@ pub unsafe extern "C" fn vspc_call_all(
         };
         let client = client(handle)?;
         runtime()
-            .block_on(client.call_all(op, &params))
-            .map(Value::from)
+            .block_on(client.call_all_raw(op, &params))
             .map_err(|e| error_json(&e))
     })
 }

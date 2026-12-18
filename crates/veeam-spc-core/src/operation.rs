@@ -63,7 +63,7 @@ pub struct Operation {
 }
 
 impl Operation {
-    /// Look up by operation id (`Alarms_GetAlarmTemplates`) or its snake_case form (`alarms_get_alarm_templates`).
+    /// Look up by operation id (`GetCompanies`) or its snake_case form (`get_companies`).
     pub fn find(name: &str) -> Option<&'static Operation> {
         if let Ok(i) = OPERATIONS.binary_search_by(|op| op.id.cmp(name)) {
             return Some(&OPERATIONS[i]);

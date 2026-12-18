@@ -35,6 +35,9 @@ jobs:
   wheels:
     name: Wheel ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
+    # macOS runners are often short (arm64 jobs get cancelled unacquired), so the macOS legs
+    # are optional: a release still publishes when they fail or never start.
+    continue-on-error: ${{ matrix.optional || false }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,8 +47,8 @@ jobs:
           # Home Assistant OS and its containers are Alpine (musl).
           - { name: musllinux-x86_64,  runner: ubuntu-latest,    target: x86_64,  manylinux: musllinux_1_2 }
           - { name: musllinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2 }
-          - { name: macos-x86_64,      runner: macos-latest,     target: x86_64-apple-darwin }
-          - { name: macos-arm64,       runner: macos-latest,     target: aarch64-apple-darwin }
+          - { name: macos-x86_64,      runner: macos-latest,     target: x86_64-apple-darwin, optional: true }
+          - { name: macos-arm64,       runner: macos-latest,     target: aarch64-apple-darwin, optional: true }
           - { name: windows-x64,       runner: windows-latest,   target: x64 }
     steps:
       - uses: actions/checkout@v7
@@ -85,14 +88,15 @@ jobs:
   native:
     name: Native library ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.optional || false }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: linux-x86_64,   runner: ubuntu-latest,    target: x86_64-unknown-linux-gnu,  file: libveeam_spc.so }
           - { name: linux-aarch64,  runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, file: libveeam_spc.so }
-          - { name: macos-x86_64,   runner: macos-latest,     target: x86_64-apple-darwin,       file: libveeam_spc.dylib }
-          - { name: macos-arm64,    runner: macos-latest,     target: aarch64-apple-darwin,      file: libveeam_spc.dylib }
+          - { name: macos-x86_64,   runner: macos-latest,     target: x86_64-apple-darwin,       file: libveeam_spc.dylib, optional: true }
+          - { name: macos-arm64,    runner: macos-latest,     target: aarch64-apple-darwin,      file: libveeam_spc.dylib, optional: true }
           - { name: windows-x86_64, runner: windows-latest,   target: x86_64-pc-windows-msvc,    file: veeam_spc.dll }
     steps:
       - uses: actions/checkout@v7
@@ -116,7 +120,11 @@ jobs:
 
   github-release:
     name: Attach the native libraries to the release
-    if: github.event_name == 'release'
+    # Runs even if an optional macOS leg was cancelled; the check step below requires every
+    # other platform.
+    if: >-
+      always() && github.event_name == 'release' && needs.version.result == 'success'
+      && needs.native.result != 'failure' && needs.wheels.result != 'failure'
     needs: [version, native, wheels, sdist]
     runs-on: ubuntu-latest
     permissions:
@@ -127,6 +135,11 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: out
+      - name: Every required platform is present
+        run: |
+          for f in linux-x86_64.so linux-aarch64.so windows-x86_64.dll; do
+            test -f "out/veeam_spc-$f" || { echo "::error::Missing native library $f"; exit 1; }
+          done
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name }}
@@ -134,7 +147,11 @@ jobs:
 
   pypi:
     name: Publish to PyPI
-    if: github.event_name == 'release'
+    # Runs even if an optional macOS leg was cancelled; the check step below requires every
+    # other platform.
+    if: >-
+      always() && github.event_name == 'release' && needs.version.result == 'success'
+      && needs.wheels.result != 'failure' && needs.sdist.result != 'failure'
     needs: [version, wheels, sdist]
     runs-on: ubuntu-latest
     environment:
@@ -148,4 +165,11 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
+      - name: Every required platform is present
+        run: |
+          ls dist
+          for p in 'manylinux_2_*_x86_64.whl' 'manylinux_2_*_aarch64.whl' '-musllinux_1_2_x86_64.whl' \
+                   '-musllinux_1_2_aarch64.whl' '-win_amd64.whl' '.tar.gz'; do
+            compgen -G "dist/*$p" >/dev/null || { echo "::error::Missing dist/*$p"; exit 1; }
+          done
       - uses: pypa/gh-action-pypi-publish@release/v1
