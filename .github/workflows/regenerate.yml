@@ -1,0 +1,59 @@
+name: Regenerate
+
+# When a pull request adds or changes a spec in specs/, run the code generator and
+# commit the regenerated Rust, Python and Go files to the pull request's branch.
+
+on:
+  pull_request:
+    paths:
+      - "specs/**"
+      - "codegen/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regenerate-${{ github.head_ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    # A fork's branch can't be pushed to with this repository's token; CI's codegen
+    # check tells the contributor to run the generator themselves instead.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the regenerated files
+      actions: write # start CI on the new commit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python codegen/gen.py
+      - name: Commit and push any changes
+        id: commit
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Generated files already match specs/."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate from specs/"
+          git push origin "HEAD:${HEAD_REF}"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      # Pushes made with GITHUB_TOKEN don't start other workflows, so start CI here.
+      # Its checks attach to the new commit and show on the pull request.
+      - name: Run CI on the regenerated commit
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: gh workflow run ci.yml --repo "${GITHUB_REPOSITORY}" --ref "${HEAD_REF}"

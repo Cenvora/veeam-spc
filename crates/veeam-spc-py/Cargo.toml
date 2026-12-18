@@ -1,0 +1,19 @@
+[package]
+name = "veeam-spc-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310", "extension-module"] }
+pyo3-async-runtimes = { version = "0.30.0", features = ["tokio-runtime"] }
+pythonize = "0.30.0"
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["rt-multi-thread"] }
+veeam-spc-core = { version = "1.0.0", path = "../veeam-spc-core" }

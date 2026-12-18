@@ -1,0 +1,99 @@
+name: Bug report
+description: A request fails, a call is refused, or the client behaves unexpectedly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        Using the Home Assistant integration? Problems with entities or setup belong in
+        [ha-veeam-spc](https://github.com/Cenvora/ha-veeam-spc/issues). Report here when the
+        library itself fails: a request error, a refused call, or an authentication problem.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: "What you expected, and what happened instead."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Python
+        - Go
+        - Rust
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Minimal code to reproduce
+      placeholder: |
+        from veeam_spc import VeeamClient
+        …
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: sdk-version
+    attributes:
+      label: veeam-spc version
+      description: "`pip show veeam-spc`, the Go module version, or the crate version"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: api-version
+    attributes:
+      label: API version
+      options:
+        - "3.7 (VSPC 9.3)"
+        - "3.6.2 (VSPC 9.2)"
+        - "3.6.1 (VSPC 9.1)"
+        - "3.6 (VSPC 9.0)"
+        - "3.5.1 (VSPC 8.1)"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: input
+    id: product-version
+    attributes:
+      label: VSPC version
+      description: "Full build number of the server you are talking to."
+      placeholder: "8.0.2.159"
+    validations:
+      required: true
+
+  - type: input
+    id: runtime-version
+    attributes:
+      label: Python / Go / Rust version and OS
+      placeholder: "Python 3.13.7 on Alpine (Home Assistant OS)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Error or traceback
+      description: "The full error. Redact hostnames and tokens."
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: response
+    attributes:
+      label: Server response
+      description: "The raw JSON the server sent, if relevant (redacted)."
+      render: json
+    validations:
+      required: false

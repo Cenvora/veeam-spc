@@ -1,0 +1,11 @@
+/target/
+/.venv/
+/dist/
+__pycache__/
+*.pyd
+*.so
+*.dylib
+*.dll
+.pytest_cache/
+*.pdb
+.ruff_cache/

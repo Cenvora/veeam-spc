@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  codegen:
+    name: Generated code is in sync with specs/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python codegen/gen.py
+      - name: Fail if regeneration changed anything
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Generated files are stale. Run 'python codegen/gen.py' and commit the result."
+            exit 1
+          fi
+
+  python-lint:
+    name: Python (ruff, ty)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ruff ty pytest  # ty resolves the test imports
+      - run: ruff format --check .
+      - run: ruff check .
+      # Settings in pyproject.toml; covers the hand-written code and the generated stubs.
+      - run: ty check
+
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip maturin pytest pytest-asyncio
+          maturin build --release --out dist
+        shell: bash
+      - name: Install it and run the tests
+        run: |
+          python -m pip install --no-index --find-links dist veeam-spc
+          python -m pytest -q
+        shell: bash
+
+  go:
+    name: Go (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Build the native library
+        run: cargo build --release -p veeam-spc-ffi
+      - name: Locate it
+        shell: bash
+        run: |
+          case "${RUNNER_OS}" in
+            Windows) lib="veeam_spc.dll" ;;
+            macOS)   lib="libveeam_spc.dylib" ;;
+            *)       lib="libveeam_spc.so" ;;
+          esac
+          test -f "target/release/${lib}"
+          echo "VEEAM_SPC_LIB=${GITHUB_WORKSPACE}/target/release/${lib}" >> "$GITHUB_ENV"
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l go)" || { gofmt -l go; exit 1; }
+      - name: vet and test
+        working-directory: go
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go vet ./...
+          go test ./...

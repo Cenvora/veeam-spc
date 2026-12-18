@@ -1,0 +1,57 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "veeam-spc"
+description = "Async Python SDK for the VSPC REST API (Rust core)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dynamic = ["version"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Framework :: AsyncIO",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Cenvora/veeam-spc"
+
+[tool.maturin]
+manifest-path = "crates/veeam-spc-py/Cargo.toml"
+python-source = "python"
+module-name = "veeam_spc._core"
+features = ["pyo3/extension-module"]
+include = [{ path = "python/veeam_spc/py.typed", format = ["sdist", "wheel"] }]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.14", "ty>=1.5"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# Written by codegen/gen.py; CI checks they match the generator byte for byte.
+extend-exclude = ["python/veeam_spc/_api.pyi", "python/veeam_spc/models.pyi", "python/veeam_spc/models.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "A", "C4", "SIM", "RUF", "FURB", "PYI", "ASYNC", "PERF"]
+ignore = ["E501"]  # the formatter owns line length; long string literals stay whole
+
+[tool.ruff.lint.per-file-ignores]
+# Rust and Go templates are full of braces, so %-formatting reads better than f-strings there.
+"codegen/gen.py" = ["UP031"]
+
+[tool.ty.environment]
+python-version = "3.10"
+extra-paths = ["python"]
+
+[tool.ty.src]
+# benchmarks/ also drives the old pure-Python SDK and psutil, so it is not checked here.
+include = ["python", "codegen"]

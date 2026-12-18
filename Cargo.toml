@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/veeam-spc-core", "crates/veeam-spc-py", "crates/veeam-spc-ffi"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Cenvora/veeam-spc"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "s"
