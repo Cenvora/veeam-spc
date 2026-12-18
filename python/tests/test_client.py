@@ -105,7 +105,7 @@ async def connect(url: str, version: str = "3.7") -> VeeamClient:
 
 
 def test_module_metadata():
-    assert veeam_spc.KNOWN_VERSIONS == ["3.5.1", "3.6", "3.6.1", "3.6.2", "3.7"]
+    assert veeam_spc.KNOWN_VERSIONS == ["3.5.1", "3.6", "3.6.1", "3.6.2", "3.7", "3.8"]
     assert "get_companies_all" in dir(VeeamClient.__new__(VeeamClient))
 
 

@@ -43,6 +43,7 @@ The HTTP client, login, token refresh, version negotiation and pagination are wr
 
 <table>
   <tr><th>VSPC Version</th><th>API Version</th><th>Supported</th></tr>
+  <tr><td>9.4</td><td>3.8</td><td>&#9989;</td></tr>
   <tr><td>9.3</td><td>3.7</td><td>&#9989;</td></tr>
   <tr><td>9.2</td><td>3.6.2</td><td>&#9989;</td></tr>
   <tr><td>9.1</td><td>3.6.1</td><td>&#9989;</td></tr>
@@ -102,7 +103,7 @@ async def main():
         "SuperSecretPassword",
         verify_tls=False,  # VSPC ships a self-signed certificate
     )
-    print(vspc.api_version)  # from the server's release, e.g. "3.7"
+    print(vspc.api_version)  # from the server's release, e.g. "3.8"
 
     # use the client...
 

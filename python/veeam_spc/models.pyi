@@ -3,7 +3,7 @@
 
 Calls return plain dicts with the API's camelCase keys; these types describe them for
 type checkers and IDEs. Dates, UUIDs and enum values arrive as strings. Fields from
-every API revision (3.5.1 to 3.7) are included,
+every API revision (3.5.1 to 3.8) are included,
 so a field may be absent on an older server.
 """
 
@@ -74,12 +74,29 @@ class ActivityLog(_t.TypedDict):
     """UID assigned to a user that initiated an activity."""
     organizationUid: _te.NotRequired[str | None]
     """UID assigned to an organization."""
+    typeCode: _te.NotRequired[str | None]
+    """Code that identifies an activity type, for example, `vspc.user.login.success`."""
+    source: _te.NotRequired[str | None]
+    """Source (product area) that produced an activity."""
+    sourceKind: _te.NotRequired[ActivityLogSourceKind]
+    sourceName: _te.NotRequired[str | None]
+    """Name of a plugin or Veeam Backup & Replication server that produced an activity, as it was named at the time of the activity."""
+    metadata: _te.NotRequired[_b.dict[str, str | None]]
+    """Key-value pairs that describe the context of an activity, such as names and UIDs of the objects that the activity affected."""
+    severity: _te.NotRequired[ActivityLogSeverity]
 ActivityLogKind: _te.TypeAlias = _t.Literal["Internal", "External"]
-ActivityLogType: _te.TypeAlias = _t.Literal["Unknown", "LoginSuccessful", "LoginFailed", "CompanyCreated", "CompanyModified", "CompanyDeleted", "ManagementAgentDisconnected", "ManagementAgentConnected", "ManagementAgentDeleted", "PortalBrandingModified", "CompanyUserRoleModified", "CompanyUserModified", "CompanyUserCreated", "CompanyUserRemoved", "CompanyLocationModified", "CompanyLocationCreated", "CompanyLocationRemoved", "DiscoveryRuleModified", "DiscoveryRuleCreated", "DiscoveryRuleRemoved", "CompanyUserLocationCreated", "CompanyUserLocationRemoved", "CompanyUserStatusUpdated", "CompanyStatusUpdated", "BackupPolicyModified", "BackupPolicyCreated", "BackupPolicyRemoved", "LicenseInstalled", "LicenseUpdated", "ProductUsageStatisticsSent", "UserRecordCreated", "UserRecordRemoved", "UserRecordModified", "UserRecordEnabled", "UserRecordDisabled", "CompanyRestored", "ResellerCreated", "ResellerModified", "ResellerDeleted", "ResellerStatusUpdated", "UserLoginTypeCreated", "UserLoginTypeRemoved", "UserTokenRevoked", "UserRecordRecreated", "CompanyRESTAPIAccessModified", "ResellerRESTAPIAccessModified", "CompanyMFAPolicyModified", "CompanyMFAPolicyEnforcementUpdated", "ProviderUserMFAPolicyModified", "ClientUserMFAPolicyModified", "SSOLoginFailed", "SSOCompanyMatchingFailed", "SsoLoginSuccesful", "SSOUserRoleUpdate", "SsoIdentityProviderAdded", "SsoIdentityProviderUpdated", "SsoIdentityProviderRemoved", "SsoIdentityProviderRuleAdded", "SsoIdentityProviderRuleUpdated", "SsoIdentityProviderRuleRemoved", "SsoIdentityProviderRuleStatusUpdated", "SsoIdentityProviderStatusUpdated", "SSOIdentityProviderValidationFailed", "LicenseAssigned", "LicenseRevoked", "VCSPPulseTenantCreated", "VCSPPulseTenantMapped", "VCSPPulseTenantUnmapped", "LicenseUsageReportFinalized", "UserImpersonationSuccessful", "DeploymentTaskRecordReset", "ManagementAgentRegistered", "ManagementAgentRejected", "ManagementAgentAssigned", "ManagementAgentAccepted", "CompanyAuthenticationTokenReset", "AgentPackagesDownloaded", "ManagementAgentCertificateChanged", "RestorePerformed", "LicenseModified", "PublicCloudApplianceDeploymentStarted", "PublicCloudApplianceRegistrationStarted", "PublicCloudApplianceDeleted", "PublicCloudAccountCreated", "PublicCloudAccountChanged", "PublicCloudAccountDeleted", "PublicCloudApplianceMapped", "PublicCloudApplianceUnmapped", "BackupJobStarted", "BackupJobStopped", "BackupJobCreated", "BackupJobModified", "BackupJobDeleted", "BackupJobAssigned", "BackupJobRevoked", "BackupJobEnabled", "BackupJobDisabled", "BackupJobRetried", "BackupUserCredentialsAdded", "BackupUserCredentialsModified", "BackupUserCredentialsRemoved", "vSphereTagAssigned", "vSphereTagRevoked", "VCDOrganizationMapped", "VCDOrganizationUnmapped,", "BackupServerResourceAdded", "BackupServerResourceRemoved", "BackupRepositoryAdded", "SupportCaseCreated", "SupportCaseAttachmentUploaded", "VB365JobCreated", "VB365CopyJobCreated", "VB365JobModified", "VB365JobDeleted", "VB365JobStarted", "VB365JobStopped", "VB365JobEnabled", "VB365JobDisabled", "VB365OrganizationCreated", "VB365OrganizationModified", "VB365OrganizationDeleted", "VB365OrganizationMapped", "VB365OrganizationUnmapped", "AgentStoredCredentialsChanged", "VbrIsoPredownloadStarted", "VbrIsoPredownloadCancelled", "BackupServerEncryptionPasswordAdded", "BackupServerEncryptionPasswordModified", "BackupServerEncryptionPasswordDeleted", "VbrUidRegenerated", "VOneUidRegenerated", "ProxySessionOpened", "ProxySessionClosed", "TenantCreated", "TenantModified", "TenantRemoved", "TenantEnabled", "TenantDisabled", "TenantAssigned", "TenantUnassigned", "VOneIsoPredownloadStarted", "VOneIsoPredownloadCancelled", "VbrFailoverPlanStarted", "VbrFailoverPlanStopped", "VbrFailoverPlanScriptSet", "DeploymentTaskStarted", "DeploymentTaskCancelled", "DeploymentTaskScheduled", "DeploymentTaskRescheduled", "DeploymentTaskScheduleCancelled", "VdcBackupServerRegistered", "VdcBackupServerUnregistered", "VdcTenantCreated", "VdcTenantMappingCreated", "VdcTenantMappingRemoved", "VdcVaultCreated", "VdcVaultRemoved", "VdcVaultUpdated", "VdcVaultAssigned", "VdcVaultUnassigned", "VbrRepositoryCreated", "VbrRepositoryRemoved", "VbrRepositoryUpdated"]
+ActivityLogSeverity: _te.TypeAlias = _t.Literal["Unknown", "Information", "Warning", "Error", "Fatal"]
+ActivityLogSourceKind: _te.TypeAlias = _t.Literal["Unknown", "Vspc", "Plugin", "Vbr"]
+ActivityLogType: _te.TypeAlias = _t.Literal["Unknown", "LoginSuccessful", "LoginFailed", "CompanyCreated", "CompanyModified", "CompanyDeleted", "ManagementAgentDisconnected", "ManagementAgentConnected", "ManagementAgentDeleted", "PortalBrandingModified", "CompanyUserRoleModified", "CompanyUserModified", "CompanyUserCreated", "CompanyUserRemoved", "CompanyLocationModified", "CompanyLocationCreated", "CompanyLocationRemoved", "DiscoveryRuleModified", "DiscoveryRuleCreated", "DiscoveryRuleRemoved", "CompanyUserLocationCreated", "CompanyUserLocationRemoved", "CompanyUserStatusUpdated", "CompanyStatusUpdated", "BackupPolicyModified", "BackupPolicyCreated", "BackupPolicyRemoved", "LicenseInstalled", "LicenseUpdated", "ProductUsageStatisticsSent", "UserRecordCreated", "UserRecordRemoved", "UserRecordModified", "UserRecordEnabled", "UserRecordDisabled", "CompanyRestored", "ResellerCreated", "ResellerModified", "ResellerDeleted", "ResellerStatusUpdated", "UserLoginTypeCreated", "UserLoginTypeRemoved", "UserTokenRevoked", "UserRecordRecreated", "CompanyRESTAPIAccessModified", "ResellerRESTAPIAccessModified", "CompanyMFAPolicyModified", "CompanyMFAPolicyEnforcementUpdated", "ProviderUserMFAPolicyModified", "ClientUserMFAPolicyModified", "SSOLoginFailed", "SSOCompanyMatchingFailed", "SsoLoginSuccesful", "SSOUserRoleUpdate", "SsoIdentityProviderAdded", "SsoIdentityProviderUpdated", "SsoIdentityProviderRemoved", "SsoIdentityProviderRuleAdded", "SsoIdentityProviderRuleUpdated", "SsoIdentityProviderRuleRemoved", "SsoIdentityProviderRuleStatusUpdated", "SsoIdentityProviderStatusUpdated", "SSOIdentityProviderValidationFailed", "LicenseAssigned", "LicenseRevoked", "VCSPPulseTenantCreated", "VCSPPulseTenantMapped", "VCSPPulseTenantUnmapped", "LicenseUsageReportFinalized", "UserImpersonationSuccessful", "DeploymentTaskRecordReset", "ManagementAgentRegistered", "ManagementAgentRejected", "ManagementAgentAssigned", "ManagementAgentAccepted", "CompanyAuthenticationTokenReset", "AgentPackagesDownloaded", "ManagementAgentCertificateChanged", "RestorePerformed", "LicenseModified", "PublicCloudApplianceDeploymentStarted", "PublicCloudApplianceRegistrationStarted", "PublicCloudApplianceDeleted", "PublicCloudAccountCreated", "PublicCloudAccountChanged", "PublicCloudAccountDeleted", "PublicCloudApplianceMapped", "PublicCloudApplianceUnmapped", "BackupJobStarted", "BackupJobStopped", "BackupJobCreated", "BackupJobModified", "BackupJobDeleted", "BackupJobAssigned", "BackupJobRevoked", "BackupJobEnabled", "BackupJobDisabled", "BackupJobRetried", "BackupUserCredentialsAdded", "BackupUserCredentialsModified", "BackupUserCredentialsRemoved", "vSphereTagAssigned", "vSphereTagRevoked", "VCDOrganizationMapped", "VCDOrganizationUnmapped,", "BackupServerResourceAdded", "BackupServerResourceRemoved", "BackupRepositoryAdded", "SupportCaseCreated", "SupportCaseAttachmentUploaded", "VB365JobCreated", "VB365CopyJobCreated", "VB365JobModified", "VB365JobDeleted", "VB365JobStarted", "VB365JobStopped", "VB365JobEnabled", "VB365JobDisabled", "VB365OrganizationCreated", "VB365OrganizationModified", "VB365OrganizationDeleted", "VB365OrganizationMapped", "VB365OrganizationUnmapped", "AgentStoredCredentialsChanged", "VbrIsoPredownloadStarted", "VbrIsoPredownloadCancelled", "BackupServerEncryptionPasswordAdded", "BackupServerEncryptionPasswordModified", "BackupServerEncryptionPasswordDeleted", "VbrUidRegenerated", "VOneUidRegenerated", "ProxySessionOpened", "ProxySessionClosed", "TenantCreated", "TenantModified", "TenantRemoved", "TenantEnabled", "TenantDisabled", "TenantAssigned", "TenantUnassigned", "VOneIsoPredownloadStarted", "VOneIsoPredownloadCancelled", "VbrFailoverPlanStarted", "VbrFailoverPlanStopped", "VbrFailoverPlanScriptSet", "DeploymentTaskStarted", "DeploymentTaskCancelled", "DeploymentTaskScheduled", "DeploymentTaskRescheduled", "DeploymentTaskScheduleCancelled", "VdcBackupServerRegistered", "VdcBackupServerUnregistered", "VdcTenantCreated", "VdcTenantMappingCreated", "VdcTenantMappingRemoved", "VdcVaultCreated", "VdcVaultRemoved", "VdcVaultUpdated", "VdcVaultAssigned", "VdcVaultUnassigned", "VbrRepositoryCreated", "VbrRepositoryRemoved", "VbrRepositoryUpdated", "VCDOrganizationUnmapped", "OpenStackWebSsoResumeFailed", "SSOBackupServerRoleAssignmentFailed", "BackupServerSecurityRoleAssigned", "BackupServerSecurityRoleUnassigned", "ManagementAgentRoleChanged"]
+class AggregatedLicenseUsage(_t.TypedDict):
+    quantity: _te.NotRequired[int]
+    """Counter value."""
+    category: _te.NotRequired[_t.Literal["Unknown", "LicVspcWorkstation", "LicVspcServer", "LicStandardVbrVm", "LicStandardVbrWorkstation", "LicStandardVbrServer", "LicStandardVbrApplication", "LicStandardVbrMicrosoftEntraId", "LicStandardVbrFileShare", "LicStandardVbrObjectStorage", "LicStandardVbrCloudVm", "LicStandardVbrCloudFileShare", "LicStandardVbrCloudDatabase", "LicEnterpriseVbrVm", "LicEnterpriseVbrWorkstation", "LicEnterpriseVbrServer", "LicEnterpriseVbrApplication", "LicEnterpriseVbrMicrosoftEntraId", "LicEnterpriseVbrFileShare", "LicEnterpriseVbrObjectStorage", "LicEnterpriseVbrCloudVm", "LicEnterpriseVbrCloudFileShare", "LicEnterpriseVbrCloudDatabase", "LicEnterprisePlusVbrVm", "LicEnterprisePlusVbrWorkstation", "LicEnterprisePlusVbrServer", "LicEnterprisePlusVbrApplication", "LicEnterprisePlusVbrMicrosoftEntraId", "LicEnterprisePlusVbrFileShare", "LicEnterprisePlusVbrObjectStorage", "LicEnterprisePlusVbrCloudVm", "LicEnterprisePlusVbrCloudFileShare", "LicEnterprisePlusVbrCloudDatabase", "LicVccBackupVm", "LicVccReplicaVm", "LicVccServer", "LicVccWorkstation", "LicVb365User", "LicVeeamOneMonitoredObject", "LicFoundationVdpVm", "LicFoundationVdpWorkstation", "LicFoundationVdpServer", "LicFoundationVdpApplication", "LicFoundationVdpFileShare", "LicFoundationVdpObjectStorage", "LicFoundationVdpMicrosoftEntraId", "LicFoundationVdpCloudVm", "LicFoundationVdpCloudFileShare", "LicFoundationVdpCloudDatabase", "LicAdvancedVdpVm", "LicAdvancedVdpWorkstation", "LicAdvancedVdpServer", "LicAdvancedVdpApplication", "LicAdvancedVdpFileShare", "LicAdvancedVdpObjectStorage", "LicAdvancedVdpMicrosoftEntraId", "LicAdvancedVdpCloudVm", "LicAdvancedVdpCloudFileShare", "LicAdvancedVdpCloudDatabase", "LicPremiumVdpVm", "LicPremiumVdpWorkstation", "LicPremiumVdpServer", "LicPremiumVdpApplication", "LicPremiumVdpFileShare", "LicPremiumVdpObjectStorage", "LicPremiumVdpMicrosoftEntraId", "LicPremiumVdpCloudVm", "LicPremiumVdpCloudFileShare", "LicPremiumVdpCloudDatabase"]]
+    """Category of the consumed license."""
 class AggregatedUsage(_t.TypedDict):
     value: _te.NotRequired[int]
     """Counter value."""
-    type: _te.NotRequired[_t.Literal["Unknown", "VmCloudBackups", "VbrCloudBackupsDataTransferOut", "VbrCloudBackupsDataTransferIn", "ServerCloudBackups", "WorkstationCloudBackups", "AgentCloudBackupDataTransferOut", "AgentCloudBackupDataTransferIn", "CloudRepositoryUsageByServerAgent", "CloudRepositoryUsageByWorkstationAgent", "CloudRepositoryUsageByVm", "CloudRepositoryUsageByUnknownFiles", "BackedupVms", "ReplicatedVms", "ManagedVms", "ManagedCloudVms", "ManagedServerAgents", "ManagedWorkstationAgents", "ManagedAgentsWindowsDesktopOS", "ManagedAgentsWindowsServerOS", "ManagedAgentsLinuxOS", "ManagedAgentsMacOS", "ManagedUsers", "VmCloudReplicas", "VbrCloudReplicaDataTransferOut", "VbrCloudReplicaDataTransferIn", "VmCloudReplicaStorageUsage", "VmCloudReplicaComputeTime", "FileShareBackupSize", "FileShareArchiveSize", "FileShareSourceSize", "ProtectedFileShares", "ObjectStorageArchiveSize", "ObjectStorageBackupSize", "ObjectStorageSourceSize", "ProtectedObjectStorages", "CloudInsiderProtectionBackupSize", "CloudCapacityTierBackupSize", "CloudArchiveTierBackupSize", "CloudPerformanceTierBackupSize", "Vb365BackupSize", "Vb365ArchiveSize", "Vb365ProtectedUsers", "Vb365ProtectedSites", "Vb365ProtectedGroups", "Vb365ProtectedTeams", "CloudRegularStorageUsage", "CloudObjectStorageUsage", "CloudTotalUsage", "VbrBackupSize", "PublicCloudProtectedFileShares", "PublicCloudProtectedCloudDatabases", "PublicCloudBackupSize", "PublicCloudArchiveSize", "ManagedCdpVms", "Vb365ProtectedEducationalUsers", "VdcVaultAzureAdvancedCoreUsedSpace", "VdcVaultAzureAdvancedNonCoreUsedSpace", "VdcVaultAzureFoundationCoreUsedSpace", "VdcVaultAzureFoundationNonCoreUsedSpace", "VdcVaultAwsAdvancedCoreUsedSpace", "VdcVaultAwsAdvancedNonCoreUsedSpace", "VdcVaultAwsFoundationCoreUsedSpace", "VdcVaultAwsFoundationNonCoreUsedSpace"]]
+    type: _te.NotRequired[_t.Literal["Unknown", "VmCloudBackups", "VbrCloudBackupsDataTransferOut", "VbrCloudBackupsDataTransferIn", "ServerCloudBackups", "WorkstationCloudBackups", "AgentCloudBackupDataTransferOut", "AgentCloudBackupDataTransferIn", "CloudRepositoryUsageByServerAgent", "CloudRepositoryUsageByWorkstationAgent", "CloudRepositoryUsageByVm", "CloudRepositoryUsageByUnknownFiles", "BackedupVms", "ReplicatedVms", "ManagedVms", "ManagedCloudVms", "ManagedServerAgents", "ManagedWorkstationAgents", "ManagedAgentsWindowsDesktopOS", "ManagedAgentsWindowsServerOS", "ManagedAgentsLinuxOS", "ManagedAgentsMacOS", "ManagedUsers", "VmCloudReplicas", "VbrCloudReplicaDataTransferOut", "VbrCloudReplicaDataTransferIn", "VmCloudReplicaStorageUsage", "VmCloudReplicaComputeTime", "FileShareBackupSize", "FileShareArchiveSize", "FileShareSourceSize", "ProtectedFileShares", "ObjectStorageArchiveSize", "ObjectStorageBackupSize", "ObjectStorageSourceSize", "ProtectedObjectStorages", "CloudInsiderProtectionBackupSize", "CloudCapacityTierBackupSize", "CloudArchiveTierBackupSize", "CloudPerformanceTierBackupSize", "Vb365BackupSize", "Vb365ArchiveSize", "Vb365ProtectedUsers", "Vb365ProtectedSites", "Vb365ProtectedGroups", "Vb365ProtectedTeams", "CloudRegularStorageUsage", "CloudObjectStorageUsage", "CloudTotalUsage", "VbrBackupSize", "PublicCloudProtectedFileShares", "PublicCloudProtectedCloudDatabases", "PublicCloudBackupSize", "PublicCloudArchiveSize", "ManagedCdpVms", "Vb365ProtectedEducationalUsers", "VdcVaultAzureAdvancedCoreUsedSpace", "VdcVaultAzureAdvancedNonCoreUsedSpace", "VdcVaultAzureFoundationCoreUsedSpace", "VdcVaultAzureFoundationNonCoreUsedSpace", "VdcVaultAwsAdvancedCoreUsedSpace", "VdcVaultAwsAdvancedNonCoreUsedSpace", "VdcVaultAwsFoundationCoreUsedSpace", "VdcVaultAwsFoundationNonCoreUsedSpace", "VdcVaultAzureArchiveUsedSpace", "ManagedCustomPlatformVms", "AllocatedBackupQuota", "VbrAllocatedStorageQuota", "Vb365AllocatedStorageQuota"]]
     """Counter type."""
 class Alarm(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
@@ -93,6 +110,7 @@ class Alarm(_t.TypedDict):
     internalId: _te.NotRequired[int]
     """ID assigned to an alarm template in Veeam Service Provider Console internal alarm database."""
     knowledge: _te.NotRequired[AlarmKnowledge]
+    """Knowledge base for an alarm template."""
     isPredifined: _te.NotRequired[bool]
     """Indicates whether an alarm template is predefined."""
     isEnabled: _te.Required[bool]
@@ -103,9 +121,7 @@ class AlarmAction(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to an alarm action."""
     type: _te.Required[AlarmActionType]
-    """Type of the alarm action."""
     condition: _te.Required[AlarmActionCondition]
-    """Condition under which the alarm action is executed."""
     isEnabled: _te.NotRequired[bool]
     """Whether the alarm action is enabled."""
     value: _te.NotRequired[str | None]
@@ -115,16 +131,14 @@ class AlarmAction(_t.TypedDict):
 AlarmActionCondition: _te.TypeAlias = _t.Literal["AllStates", "ErrorsAndWarnings", "ErrorsOnly"]
 class AlarmActionInput(_t.TypedDict):
     type: _te.Required[AlarmActionType]
-    """Type of the alarm action."""
     condition: _te.Required[AlarmActionCondition]
-    """Condition under which the alarm action is executed."""
     isEnabled: _te.NotRequired[bool]
     """Whether the alarm action is enabled."""
     value: _te.NotRequired[str | None]
     """Action value: email address for SendCustomEmail, script path for Execute* types, webhook UID for SendWebhook."""
     comment: _te.NotRequired[str | None]
     """Comment for the alarm action."""
-AlarmActionType: _te.TypeAlias = _t.Literal["SendCustomEmail", "ExecuteRemoteScript", "SendGlobalEmail", "ExecuteLocalScript", "SendWebhook"]
+AlarmActionType: _te.TypeAlias = _t.Literal["SendCustomEmail", "ExecuteRemoteScript", "SendGlobalEmail", "ExecuteLocalScript", "SendWebhook", "Unknown"]
 class AlarmActivation(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to an alarm trigger."""
@@ -132,31 +146,37 @@ class AlarmActivation(_t.TypedDict):
     """Date and time of an alarm trigger."""
     status: _te.NotRequired[_t.Literal["Unknown", "Resolved", "Info", "Warning", "Error", "Acknowledged"]]
     """Alarm status."""
+    previousStatus: _te.NotRequired[_t.Literal["Unknown", "Resolved", "Info", "Warning", "Error", "Acknowledged"]]
+    """Alarm status before this alarm trigger."""
     message: _te.NotRequired[str | None]
     """Cause of an alarm trigger."""
     remark: _te.NotRequired[str | None]
     """Comment to the resolved alarm."""
 class AlarmKnowledge(_t.TypedDict):
-    """Knowledge base for an alarm template."""
-    summary: _te.NotRequired[str]
+    summary: _te.NotRequired[str | None]
     """General description of an alarm template."""
-    cause: _te.NotRequired[str]
+    cause: _te.NotRequired[str | None]
     """Possible causes of an alarm trigger."""
-    resolution: _te.NotRequired[str]
+    resolution: _te.NotRequired[str | None]
     """Recommended solutions."""
     custom: _te.NotRequired[str | None]
-    """Custom knowledge base content provided by an administrator."""
+    """Custom knowledge base content provided by an administrator and shown to operators in addition to the summary, cause and resolution."""
 class AlarmKnowledgePatch(_t.TypedDict):
-    """Knowledge base customization for an alarm template."""
+    summary: _te.NotRequired[str | None]
+    """General description of an alarm template that overrides the predefined description."""
+    cause: _te.NotRequired[str | None]
+    """Possible causes of an alarm trigger that override the predefined causes."""
+    resolution: _te.NotRequired[str | None]
+    """Recommended solutions that override the predefined solutions."""
     custom: _te.NotRequired[str | None]
-    """Custom knowledge base content provided by an administrator."""
+    """Custom knowledge base content provided by an administrator and shown to operators in addition to the summary, cause and resolution."""
 class AlarmObject(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to an object for which an alarm was triggered."""
     type: _te.NotRequired[_t.Literal["Unknown", "ManagementAgent", "Location", "Company", "User", "Internal", "ObjectEntity", "DiscoveryRule", "Integrator", "Reseller", "Site", "ResellerCloudRepository", "BackupAgent", "FailoverPlan", "BackupServer", "BackupServerJob", "EnterpriseManagerServer", "BackupProxy", "BackupRepository", "BackupWanAccelerator", "CloudGateway", "CloudRepository", "VOneServer", "BackupMicrosoft365Server", "VbAppliance"]]
     """Object type."""
     organizationUid: _te.NotRequired[str]
-    """UID assigned to a organization for which an alarm was triggered."""
+    """UID assigned to an organization for which an alarm was triggered."""
     locationUid: _te.NotRequired[str | None]
     """UID assigned to a location for which an alarm was triggered."""
     managementAgentUid: _te.NotRequired[str | None]
@@ -405,8 +425,10 @@ class BackupFailoverPlan(_t.TypedDict):
     """UID assigned to a failover plan in Veeam Backup & Replication."""
     backupServerUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup & Replication server on which a failover plan is configured."""
-    name: _te.NotRequired[str]
+    name: _te.Required[str]
     """Name of a failover plan."""
+    description: _te.NotRequired[str | None]
+    """Description of a failover plan."""
     type: _te.NotRequired[_t.Literal["Unknown", "Local", "Cloud", "Tenant"]]
     """Type of a failover plan."""
     status: _te.NotRequired[_t.Literal["Unknown", "Ready", "InProgress", "InUndoProgress", "Success", "Failed", "Completed", "UndoFailed"]]
@@ -424,6 +446,17 @@ class BackupFailoverPlan(_t.TypedDict):
     postFailoverScriptEnabled: _te.NotRequired[bool | None]
     """Indicates whether a custom script must be executed after a failover plan."""
     lastSession: _te.NotRequired[BackupFailoverPlanLastSession]
+class BackupFailoverPlanInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a failover plan."""
+    description: _te.NotRequired[str | None]
+    """Description of a failover plan."""
+    preFailoverCommand: _te.NotRequired[str | None]
+    """Path to a script file that is executed before a failover."""
+    postFailoverCommand: _te.NotRequired[str | None]
+    """Path to a script file that is executed after a failover."""
+    objects: _te.Required[_b.list[BackupFailoverPlanObjectInput]]
+    """Array of VMs that must be included in a failover plan."""
 class BackupFailoverPlanLastSession(_t.TypedDict):
     """Information on the latest failover plan session."""
     instanceUid: _te.Required[str]
@@ -450,8 +483,17 @@ class BackupFailoverPlanObject(_t.TypedDict):
     """Path to a folder that contains replicas."""
     backupServerUid: _te.NotRequired[str]
     """Veeam Backup & Replication server on which a failover plan is configured."""
+    status: _te.NotRequired[BackupFailoverPlanObjectStatus]
     restoreSession: _te.NotRequired[BackupFailoverPlanRestoreSession | None]
     """Information about a failover session."""
+class BackupFailoverPlanObjectInput(_t.TypedDict):
+    replicaRestorePointUid: _te.Required[str]
+    """UID assigned to a replica restore point of a VM on the Veeam Backup & Replication server."""
+    bootOrder: _te.NotRequired[int]
+    """Boot order of a VM in a failover plan."""
+    bootDelay: _te.NotRequired[int]
+    """Boot delay for a VM, in seconds."""
+BackupFailoverPlanObjectStatus: _te.TypeAlias = _t.Literal["Unknown", "Ready", "Failover", "Failback", "PermanentFailover", "PreFailbackReadyToSwitch", "StartingFailover", "StartingUndo", "StartingFailback", "StartingUndoFailback"]
 class BackupFailoverPlanRestoreSession(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a protected VM."""
@@ -465,6 +507,29 @@ class BackupFailoverPlanRestoreSession(_t.TypedDict):
     """Failover session start date and time."""
     endDateTime: _te.NotRequired[str | None]
     """Failover session end date and time."""
+class BackupFailoverPlanSession(_t.TypedDict):
+    instanceUid: _te.Required[str]
+    """UID assigned to a failover plan session."""
+    planUid: _te.Required[str]
+    """UID assigned to a failover plan."""
+    backupServerUid: _te.Required[str]
+    """UID assigned to a Veeam Backup & Replication server on which a failover plan is configured."""
+    tenantUid: _te.NotRequired[str | None]
+    """UID assigned to a tenant for which a failover plan is configured."""
+    name: _te.NotRequired[str | None]
+    """Name of a failover plan."""
+    startTime: _te.Required[str]
+    """Date and time when a failover plan session started."""
+    endTime: _te.NotRequired[str | None]
+    """Date and time when a failover plan session ended."""
+    type: _te.NotRequired[BackupFailoverPlanSessionType]
+    status: _te.NotRequired[BackupFailoverPlanSessionStatus]
+    message: _te.NotRequired[str | None]
+    """Message that is displayed in case of failover plan session failure or warnings."""
+    detailedMessages: _te.NotRequired[_b.list[BackupFailoverPlanSessionMessage] | None]
+    """Array of detailed log messages."""
+    taskSessions: _te.NotRequired[_b.list[BackupFailoverPlanSessionTask] | None]
+    """Array of task sessions for VMs in a failover plan session."""
 class BackupFailoverPlanSessionMessage(_t.TypedDict):
     title: _te.NotRequired[str]
     """Title of a message."""
@@ -476,26 +541,70 @@ class BackupFailoverPlanSessionMessage(_t.TypedDict):
     endTime: _te.NotRequired[str | None]
     """End date and time of a process."""
 BackupFailoverPlanSessionMessageSeverity: _te.TypeAlias = _t.Literal["Unknown", "None", "Success", "Warning", "Failed"]
-BackupFailoverPlanSessionStatus: _te.TypeAlias = _t.Literal["Unknown", "None", "Success", "Warning", "Failed"]
+BackupFailoverPlanSessionStatus: _te.TypeAlias = _t.Literal["Unknown", "None", "Success", "Warning", "Failed", "InProgress"]
+class BackupFailoverPlanSessionTask(_t.TypedDict):
+    vmName: _te.NotRequired[str | None]
+    """Name of a VM processed in a task session."""
+    status: _te.NotRequired[BackupFailoverPlanSessionTaskStatus]
+    failureMessage: _te.NotRequired[str | None]
+    """Reason why a task session failed or completed with a warning."""
+    restorePointUid: _te.NotRequired[str | None]
+    """UID assigned to a restore point to which a VM was failed over."""
+    restorePointDateTime: _te.NotRequired[str | None]
+    """Date and time of a restore point to which a VM was failed over."""
+    startTime: _te.NotRequired[str | None]
+    """Date and time when a task session started."""
+    endTime: _te.NotRequired[str | None]
+    """Date and time when a task session ended."""
+BackupFailoverPlanSessionTaskStatus: _te.TypeAlias = _t.Literal["Unknown", "Running", "Success", "Warning", "Failed"]
+BackupFailoverPlanSessionType: _te.TypeAlias = _t.Literal["Unknown", "Failover", "Undo"]
+class BackupFailoverPlanVmActionInput(_t.TypedDict):
+    objectInstanceUids: _te.Required[_b.list[str]]
+    """Array of UIDs assigned to VMs included in a failover plan."""
 class BackupHardwarePlan(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a hardware plan."""
     name: _te.NotRequired[str]
     """Name of a hardware plan."""
+    description: _te.NotRequired[str | None]
+    """Description of a hardware plan."""
     backupServerUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup & Replication server on which a hardware plan is configured."""
     cpuQuota: _te.NotRequired[int | None]
-    """Maximum CPU resources that VM replicas can utilize, in MHz."""
+    """Maximum amount of CPU resources that VM replicas can use, in MHz."""
     isCpuQuotaUnlimited: _te.NotRequired[bool]
-    """Indicates whether CPU resources that VM replicas can utilize are unlimited."""
-    memoryQuota: _te.NotRequired[int | None]
-    """Maximum RAM resources that VM replicas can utilize, in bytes."""
+    """Indicates whether the amount of CPU resources that VM replicas can use is unlimited."""
     isMemoryQuotaUnlimited: _te.NotRequired[bool]
-    """Indicates whether RAM resources that VM replicas can utilize are unlimited."""
+    """Indicates whether the amount of RAM that VM replicas can use is unlimited."""
+    memoryQuota: _te.NotRequired[int | None]
+    """Maximum amount of RAM that VM replicas can use, in bytes."""
     networkWithInternetQuota: _te.NotRequired[int]
-    """Number of IP networks with internet access that are available to tenant VM replicas."""
+    """Number of IP networks with internet access that are available to VM replicas of a tenant."""
     networkWithoutInternetQuota: _te.NotRequired[int]
-    """Number of IP networks without internet access that are available to tenant VM replicas."""
+    """Number of IP networks without internet access that are available to VM replicas of a tenant."""
+class BackupHardwarePlanInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a hardware plan."""
+    description: _te.NotRequired[str | None]
+    """Description of a hardware plan."""
+    platformType: _te.Required[_t.Literal["Unknown", "VMware", "HyperV"]]
+    """Virtualization platform."""
+    hostUid: _te.Required[str]
+    """UID assigned to a host or cluster that provides compute and storage resources for a hardware plan."""
+    cpuQuota: _te.NotRequired[int]
+    """Maximum amount of CPU resources that VM replicas can use, in MHz."""
+    isCpuQuotaUnlimited: _te.NotRequired[bool]
+    """Indicates whether the amount of CPU resources that VM replicas can use is unlimited."""
+    memoryQuota: _te.NotRequired[int]
+    """Maximum amount of RAM that VM replicas can use, in bytes."""
+    isMemoryQuotaUnlimited: _te.NotRequired[bool]
+    """Indicates whether the amount of RAM that VM replicas can use is unlimited."""
+    networkWithInternetQuota: _te.NotRequired[int]
+    """Number of IP networks with internet access that are available to VM replicas of a tenant."""
+    networkWithoutInternetQuota: _te.NotRequired[int]
+    """Number of IP networks without internet access that are available to VM replicas of a tenant."""
+    storages: _te.Required[_b.list[BackupHardwarePlanStorageInput]]
+    """Array of storage allocations for a hardware plan."""
 class BackupHardwarePlanStorage(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a hardware plan storage."""
@@ -505,6 +614,13 @@ class BackupHardwarePlanStorage(_t.TypedDict):
     """UID assigned to a hardware plan."""
     quota: _te.NotRequired[int | None]
     """Amount of disk space provided to a tenant."""
+class BackupHardwarePlanStorageInput(_t.TypedDict):
+    datastore: _te.Required[str]
+    """Name of a datastore or path to a volume."""
+    friendlyName: _te.Required[str]
+    """Friendly name of a hardware plan storage that is displayed to tenants."""
+    storageQuota: _te.Required[int]
+    """Amount of disk space provided to a tenant, in bytes."""
 BackupJobOperationMode: _te.TypeAlias = _t.Literal["Unknown", "Workstation", "Server"]
 BackupJobOperationModeReadonly: _te.TypeAlias = _t.Literal["Unknown", "Workstation", "Server"]
 class BackupPolicy(_t.TypedDict):
@@ -568,6 +684,12 @@ class BackupProxy(_t.TypedDict):
     """Backup proxy status."""
     type: _te.NotRequired[_t.Literal["Unknown", "vSphere", "HyperV", "HyperVOffhost", "File", "CDP"]]
     """Type of a backup proxy."""
+    transportMode: _te.NotRequired[_t.Literal["Unknown", "Automatic", "SAN", "HotAdd", "Network"]]
+    """Transport mode that a backup proxy uses to move VM data."""
+    maxTaskCount: _te.NotRequired[int | None]
+    """Maximum number of concurrent tasks that a backup proxy accepts."""
+    runningTaskCount: _te.NotRequired[int | None]
+    """Number of tasks that a backup proxy was running during the latest data collection."""
 class BackupRepository(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a backup repository."""
@@ -608,6 +730,7 @@ class BackupRepositoryInfo(_t.TypedDict):
     """Duration of an immutability period, in seconds."""
     type: _te.NotRequired[_t.Literal["Unknown", "Windows", "Linux", "Share", "Cloud", "ScaleOut", "MicrosoftAzureBlobStorage", "AmazonS3", "AmazonS3Compatible", "AmazonS3External", "AzureExternal", "DellEmcDataDomain", "HpeStoreOnce", "QuantumDxi", "IbmCloudObjectStorage", "NFS", "ExaGrid", "MicrosoftAzureArchive", "MicrosoftAzureDataBox", "GoogleCloud", "Infinidat", "Fujitsu", "AmazonS3Glacier", "S3Compatible", "LinuxHardened", "SanSnapshot", "AmazonSnowball", "GoogleArchiveTier", "Wasabi", "AzureArchiveTier", "VeeamVault", "ElevenEleven", "VeeamVaultArchive", "VeeamVaultExternal", "AbrVirtual"]]
     """Type of a backup repository."""
+    kind: _te.NotRequired[BackupRepositoryKind]
     cloudRepositoryUid: _te.NotRequired[str | None]
     """UID assigned to a backup repository if it is used as a cloud repository."""
     path: _te.NotRequired[str]
@@ -622,6 +745,7 @@ class BackupRepositoryInfo(_t.TypedDict):
     """Status of a backup repository."""
     isCloud: _te.NotRequired[bool]
     """Indicates whether a backup repository is used as a cloud repository."""
+BackupRepositoryKind: _te.TypeAlias = _t.Literal["Unknown", "FileSystem", "DeduplicatingAppliance", "ObjectStorage", "ArchiveStorage", "ImportDevice", "ScaleOut", "SanSnapshot", "CloudConnect"]
 class BackupServer(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup & Replication server."""
@@ -645,6 +769,7 @@ class BackupServer(_t.TypedDict):
     """Backup server status."""
     inHighAvailabilityCluster: _te.NotRequired[bool]
     """Indicates whether a Veeam Backup & Replication server is a part of a High Availability cluster."""
+    highAvailabilityClusterStatus: _te.NotRequired[BackupServerHighAvailabilityClusterStatus]
     label: _te.NotRequired[str | None]
     """Label assigned to a backup server."""
 class BackupServerAgent(_t.TypedDict):
@@ -1029,7 +1154,7 @@ class BackupServerBackupJobRetentionPolicySettings(_t.TypedDict):
     """Retention policy settings."""
     type: _te.NotRequired[BackupServerBackupJobRetentionPolicyType]
     quantity: _te.NotRequired[int]
-    """Number of restore points or days that must must be stored."""
+    """Number of restore points or days that must be stored."""
 BackupServerBackupJobRetentionPolicyType: _te.TypeAlias = _t.Literal["RestorePoints", "Days"]
 class BackupServerBackupJobSQLSettings(_t.TypedDict):
     """Microsoft SQL Server transaction log settings."""
@@ -1193,7 +1318,7 @@ class BackupServerBackupVmJob(_t.TypedDict):
     """UID assigned to a job in Veeam Backup & Replication."""
     uniqueUid: _te.NotRequired[str]
     """UID assigned to a job in Veeam Service Provider Console."""
-    subtype: _te.NotRequired[_t.Literal["Unknown", "VSphere", "Vcd", "HyperV", "NutanixAhv", "OVirtKvm", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt"]]
+    subtype: _te.NotRequired[_t.Literal["Unknown", "VSphere", "Vcd", "HyperV", "NutanixAhv", "OVirtKvm", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt", "Platform9", "VergeOs", "OpenNebula", "Virtuozzo", "RedHatOpenStack"]]
     """VM platform."""
     targetRepositoryUid: _te.NotRequired[str]
     """UID assigned to a target repository."""
@@ -1259,15 +1384,15 @@ class BackupServerCdpReplicationJobLastPeriod(_t.TypedDict):
     errorsCount: _te.NotRequired[int]
     """Number of task sessions completed with the `Error` status."""
     averageData: _te.NotRequired[int | None]
-    """Avarage amount of data processed during the synchronization session, in kilobytes."""
+    """Average amount of data processed during the synchronization session, in kilobytes."""
     maximumData: _te.NotRequired[int | None]
     """Maximum amount of data processed during the synchronization session, in kilobytes."""
     totalData: _te.NotRequired[int | None]
     """Total size of data processed during the synchronization session, in kilobytes."""
     averageDuration: _te.NotRequired[int | None]
-    """Average duration of a syncronization session, in seconds."""
+    """Average duration of a synchronization session, in seconds."""
     maximumDuration: _te.NotRequired[int | None]
-    """Maximum duration of a syncronization session, in seconds."""
+    """Maximum duration of a synchronization session, in seconds."""
     syncInterval: _te.NotRequired[int | None]
     """Duration of a synchronization session configured in the policy, in seconds."""
     sla: _te.NotRequired[int | None]
@@ -1298,9 +1423,9 @@ class BackupServerCdpReplicationJobObject(_t.TypedDict):
     maxDelaySec: _te.NotRequired[int]
     """Difference between the configured RPO and time required to transfer and save data, in seconds."""
     avgDurationSec: _te.NotRequired[int | None]
-    """Average duration of a syncronization session, in seconds."""
+    """Average duration of a synchronization session, in seconds."""
     maxDurationSec: _te.NotRequired[int | None]
-    """Maximum duration of a syncronization session, in seconds."""
+    """Maximum duration of a synchronization session, in seconds."""
     intervalSec: _te.NotRequired[int]
     """Duration of a synchronization session configured in the policy, in seconds."""
     successfulSessionsCount: _te.NotRequired[int]
@@ -1310,7 +1435,7 @@ class BackupServerCdpReplicationJobObject(_t.TypedDict):
     warningsCount: _te.NotRequired[int]
     """Number of task sessions completed with the `Warning` status."""
     avgTransferredDataKb: _te.NotRequired[int | None]
-    """Avarage amount of data processed during the synchronization session, in kilobytes."""
+    """Average amount of data processed during the synchronization session, in kilobytes."""
     maxTransferredDataKb: _te.NotRequired[int | None]
     """Maximum amount of data processed during the synchronization session, in kilobytes."""
     totalTransferredDataKb: _te.NotRequired[int | None]
@@ -1693,6 +1818,7 @@ class BackupServerFileTapeJobObjectSource(_t.TypedDict):
     """Path to a location where protected files and folders reside."""
     type: _te.NotRequired[_t.Literal["Unknown", "File", "Directory"]]
     """Type of a protected unit."""
+BackupServerHighAvailabilityClusterStatus: _te.TypeAlias = _t.Literal["Unknown", "None", "Healthy", "MissingSecondary", "NodeOffline", "ClusterOffline"]
 class BackupServerHost(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a server."""
@@ -1702,6 +1828,22 @@ class BackupServerHost(_t.TypedDict):
     """UID assigned to a Veeam Backup & Replication server."""
     type: _te.NotRequired[_t.Literal["Unknown", "ESX", "ESXi", "VirtualCenter", "LinuxHost", "LocalHost", "WindowsHost", "Share", "HyperVServer", "HyperVCluster", "Scvmm", "BackupServer", "SmbServer", "SmbCluster", "VcdSystem", "ExternalInfrastructureServer", "NasFiler", "CifsShare", "NfsShare", "SanCifsServer", "SanNfsServer", "CifsServer", "NfsServer", "CifsServerShare", "NfsServerShare", "S3CompatibleServer", "S3CompatibleBucket", "AmazonS3Server", "AmazonS3Bucket", "AzureBlobServer", "GoogleStorageServer", "GoogleStorageBucket"]]
     """Type of a server."""
+    parentHostUid: _te.NotRequired[str | None]
+    """UID assigned to a server that manages this server: a vCenter Server of an ESXi host, or an SCVMM server or a cluster of a Hyper-V host."""
+    coresCount: _te.NotRequired[int | None]
+    """Total number of CPU cores."""
+    cpuCount: _te.NotRequired[int | None]
+    """Number of physical CPUs."""
+    ramTotalSize: _te.NotRequired[int | None]
+    """Total amount of RAM, in bytes."""
+    dnsName: _te.NotRequired[str | None]
+    """DNS name of a server."""
+    hierarchyRef: _te.NotRequired[str | None]
+    """Reference to a server in the virtual infrastructure hierarchy, as recorded by Veeam Backup & Replication."""
+    isAvailable: _te.NotRequired[bool | None]
+    """Indicates whether the server was accessible to a Veeam Backup & Replication server during the latest data collection."""
+    unavailabilityReason: _te.NotRequired[str | None]
+    """Reason why a Veeam Backup & Replication server could not access the server, as reported by the Veeam Backup & Replication server."""
 class BackupServerImmediateBackupCopyJob(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a job in Veeam Backup & Replication."""
@@ -1729,6 +1871,35 @@ class BackupServerImmediateBackupCopyJob(_t.TypedDict):
     """Measurement units of a desired RPO interval value."""
     _embedded: _te.NotRequired[EmbeddedForBackupServerJobChildren]
 BackupServerImmediateBackupCopyJobExpand: _te.TypeAlias = _t.Literal["BackupServerJob"]
+BackupServerInstantRecoveryPlatform: _te.TypeAlias = _t.Literal["VSphere", "VSphereDisk", "HyperV", "Azure", "NutanixAhv", "ProxmoxVe", "SangforAsv", "FileShare", "Other"]
+class BackupServerInstantRecoverySession(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to an Instant Recovery session in Veeam Backup & Replication."""
+    name: _te.NotRequired[str]
+    """Name of a recovered workload."""
+    platform: _te.Required[BackupServerInstantRecoveryPlatform]
+    status: _te.Required[BackupServerInstantRecoveryStatus]
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    locationUid: _te.NotRequired[str | None]
+    """UID assigned to a Veeam Backup & Replication server location."""
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to an organization to which a recovered workload belongs."""
+    hostName: _te.NotRequired[str | None]
+    """Name of a host to which a workload is recovered."""
+    restorePointDate: _te.NotRequired[str | None]
+    """Date and time when a restore point was created."""
+    backupName: _te.NotRequired[str | None]
+    """Name of a backup from which a workload is recovered."""
+    startTime: _te.NotRequired[str]
+    """Date and time when a session started."""
+    initiator: _te.NotRequired[str | None]
+    """Name of a user who started a session."""
+    canMigrate: _te.Required[bool]
+    """Indicates whether the recovered workload can be migrated to production."""
+    canStop: _te.Required[bool]
+    """Indicates whether publishing of the recovered workload can be stopped."""
+BackupServerInstantRecoveryStatus: _te.TypeAlias = _t.Literal["Mounting", "Mounted", "Migrating", "Dismounting", "Failed"]
 class BackupServerJob(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a job in Veeam Backup & Replication."""
@@ -1865,7 +2036,7 @@ class BackupServerJobScheduleOptionsMonthly(_t.TypedDict):
     dayOfWeek: _te.NotRequired[_t.Literal["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] | None]
     """Day of the week on which a job must start."""
     months: _te.NotRequired[_b.list[_t.Literal["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]] | None]
-    """Array of the monthswhen a job must start."""
+    """Array of the months when a job must start."""
 class BackupServerJobScheduleOptionsPeriodically(_t.TypedDict):
     kind: _te.NotRequired[_t.Literal["Unknown", "Hours", "Minutes", "Seconds", "Days"] | None]
     """Measurement units of the intervals between periodical job runs."""
@@ -2149,6 +2320,27 @@ BackupServerPublicCloudApplianceManagementType: _te.TypeAlias = _t.Literal["Unkn
 BackupServerPublicCloudAppliancePlatform: _te.TypeAlias = _t.Literal["Unknown", "Azure", "Amazon", "Google"]
 BackupServerPublicCloudAppliancePlatformInput: _te.TypeAlias = _t.Literal["Azure", "Amazon", "Google"]
 BackupServerPublicCloudApplianceStatus: _te.TypeAlias = _t.Literal["Unknown", "Healthy", "Unavailable", "Warning", "Deleting", "Removing"]
+class BackupServerReplica(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a replica."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    state: _te.NotRequired[_t.Literal["Unknown", "Ready", "Failover", "Failback", "PermanentFailover", "PreFailbackReadyToSwitch"]]
+    """State of a replica."""
+    sourceObjectUid: _te.NotRequired[str | None]
+    """UID assigned to a source VM."""
+    sourceObjectHierarchyRef: _te.NotRequired[str | None]
+    """Reference to a source VM in the virtual infrastructure hierarchy."""
+    parentReplicaUid: _te.NotRequired[str | None]
+    """UID assigned to a parent replica."""
+    targetName: _te.NotRequired[str | None]
+    """Name of a VM replica on a target host."""
+    targetReference: _te.NotRequired[str | None]
+    """Reference to a VM replica in the virtual infrastructure hierarchy of a target host."""
+    hostUid: _te.NotRequired[str | None]
+    """UID assigned to a host on which a replica resides."""
+    backupUid: _te.NotRequired[str | None]
+    """UID assigned to a backup that contains replica restore points."""
 class BackupServerReplicationVmJob(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a job in Veeam Backup & Replication."""
@@ -2189,6 +2381,190 @@ class BackupServerScriptCommand(_t.TypedDict):
     command: _te.NotRequired[str | None]
     """Path to a script."""
 BackupServerScriptPeriodicityType: _te.TypeAlias = _t.Literal["Days", "BackupSessions"]
+class BackupServerSecurityClaimRuleGrantInput(_t.TypedDict):
+    organizationUid: _te.Required[str]
+    """UID assigned to a company to which a grant applies."""
+    backupServerUid: _te.Required[str]
+    """UID assigned to a Veeam Backup & Replication server to which security roles belong."""
+    roleUids: _te.Required[_b.list[str]]
+    """UIDs of security roles to grant."""
+class BackupServerSecurityRole(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a security role."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    name: _te.Required[str]
+    """Name of a security role."""
+    type: _te.Required[BackupServerSecurityRoleType]
+    description: _te.NotRequired[str | None]
+    """Description of a security role."""
+    backupServerOrganizationUid: _te.NotRequired[str | None]
+    """UID assigned to an organization that owns a Veeam Backup & Replication server."""
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to a company to which a security role belongs."""
+    permissions: _te.NotRequired[_b.list[str] | None]
+    """Array of effective permissions granted to a security role."""
+    manageBackups: _te.NotRequired[bool | None]
+    """Indicates whether a security role allows users to create and manage backup jobs."""
+    manageRestores: _te.NotRequired[bool | None]
+    """Indicates whether a security role allows users to perform restores from existing backups."""
+    manageRoles: _te.NotRequired[bool | None]
+    """Indicates whether a security role allows users to manage security roles."""
+    inventoryScope: _te.NotRequired[BackupServerSecurityRoleInventoryScope]
+    repositoryScope: _te.NotRequired[BackupServerSecurityRoleRepositoryScope]
+    managedServerScope: _te.NotRequired[BackupServerSecurityRoleManagedServerScope]
+    restorePermissionsScope: _te.NotRequired[BackupServerSecurityRoleRestorePermissionsScope]
+    restoreTargetScope: _te.NotRequired[BackupServerSecurityRoleRestoreTargetScope]
+class BackupServerSecurityRoleAssignment(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a security role assignment."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server to which a security role belongs."""
+    backupServerName: _te.NotRequired[str | None]
+    """Name of a Veeam Backup & Replication server to which a security role belongs."""
+    roleUid: _te.NotRequired[str]
+    """UID assigned to a security role."""
+    roleName: _te.NotRequired[str | None]
+    """Name of an assigned security role."""
+    roleType: _te.Required[BackupServerSecurityRoleType]
+    roleDescription: _te.NotRequired[str | None]
+    """Description of an assigned security role."""
+    type: _te.Required[BackupServerSecurityRoleAssignmentType]
+    trusteeType: _te.Required[BackupServerSecurityTrusteeType]
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to a company in which an assignment grants a security role."""
+class BackupServerSecurityRoleAssignmentInput(_t.TypedDict):
+    backupServerUid: _te.Required[str]
+    """UID assigned to a Veeam Backup & Replication server to which security roles belong."""
+    roleUids: _te.Required[_b.list[str]]
+    """UIDs of security roles to assign."""
+BackupServerSecurityRoleAssignmentType: _te.TypeAlias = _t.Literal["Unknown", "Direct", "ClaimRuleGrant"]
+class BackupServerSecurityRoleInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a security role."""
+    description: _te.NotRequired[str | None]
+    """Description of a security role."""
+    manageBackups: _te.NotRequired[bool]
+    """Indicates whether a security role allows users to create and manage backup jobs."""
+    manageRestores: _te.NotRequired[bool]
+    """Indicates whether a security role allows users to perform restores from existing backups."""
+    manageRoles: _te.NotRequired[bool]
+    """Indicates whether a security role allows users to manage security roles."""
+    inventoryScope: _te.NotRequired[BackupServerSecurityRoleInventoryScope]
+    repositoryScope: _te.NotRequired[BackupServerSecurityRoleRepositoryScope]
+    managedServerScope: _te.NotRequired[BackupServerSecurityRoleManagedServerScope]
+    restorePermissionsScope: _te.NotRequired[BackupServerSecurityRoleRestorePermissionsScope]
+    restoreTargetScope: _te.NotRequired[BackupServerSecurityRoleRestoreTargetScope]
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to a company for which a security role is created."""
+    isCompanyAdministrator: _te.NotRequired[bool]
+    """Indicates whether a security role has the Company Administrator capability."""
+class BackupServerSecurityRoleInventoryScope(_t.TypedDict):
+    """Inventory scope of a security role."""
+    entireInventory: _te.NotRequired[bool]
+    """Indicates whether all workloads are available to a security role."""
+    workloads: _te.NotRequired[_b.list[BackupServerSecurityRoleScopeWorkload] | None]
+    """Array of workloads available to a security role."""
+class BackupServerSecurityRoleManagedServerScope(_t.TypedDict):
+    """Managed server scope of a security role: Microsoft Windows and Linux servers that the role can use as backup infrastructure components, for example, as backup proxies."""
+    allManagedServers: _te.NotRequired[bool]
+    """Indicates whether a security role can use all managed servers."""
+    managedServers: _te.NotRequired[_b.list[BackupServerSecurityRoleManagedServerScopeItem] | None]
+    """Array of managed servers that a security role can use in addition to the Veeam Backup & Replication server."""
+class BackupServerSecurityRoleManagedServerScopeItem(_t.TypedDict):
+    """Managed server available to a security role."""
+    managedServerId: _te.Required[str]
+    """UID assigned to a managed server."""
+    managedServerName: _te.NotRequired[str | None]
+    """Name of a managed server."""
+class BackupServerSecurityRoleRepositoryScope(_t.TypedDict):
+    """Repository scope of a security role."""
+    allRepositories: _te.NotRequired[bool]
+    """Indicates whether all backup repositories are available to a security role."""
+    repositories: _te.NotRequired[_b.list[BackupServerSecurityRoleRepositoryScopeItem] | None]
+    """Array of backup repositories available to a security role."""
+class BackupServerSecurityRoleRepositoryScopeItem(_t.TypedDict):
+    """Backup repository available to a security role."""
+    repositoryId: _te.Required[str]
+    """UID assigned to a backup repository."""
+    repositoryName: _te.NotRequired[str | None]
+    """Name of a backup repository."""
+class BackupServerSecurityRoleRestoreBackupScope(_t.TypedDict):
+    """Backup scope of a security role."""
+    entireBackupScope: _te.NotRequired[bool]
+    """Indicates whether a security role can restore data from all backups."""
+    backupSources: _te.NotRequired[_b.list[BackupServerSecurityRoleScopeWorkload] | None]
+    """Array of additional restore sources available to a security role."""
+class BackupServerSecurityRoleRestoreOption(_t.TypedDict):
+    """Restore option available to a security role."""
+    code: _te.Required[int]
+    """Code of a restore option."""
+    name: _te.Required[str]
+    """Name of a restore option."""
+    group: _te.NotRequired[str | None]
+    """Category of a restore option."""
+    description: _te.NotRequired[str | None]
+    """Description of a restore option."""
+class BackupServerSecurityRoleRestoreOptions(_t.TypedDict):
+    """Restore options available to a security role."""
+    allOptions: _te.NotRequired[bool]
+    """Indicates whether all restore options are available to a security role."""
+    restoreOptions: _te.NotRequired[_b.list[BackupServerSecurityRoleRestoreOption] | None]
+    """Array of restore options available to a security role."""
+class BackupServerSecurityRoleRestorePermissionsScope(_t.TypedDict):
+    """Restore permissions of a security role."""
+    restoreBackupScope: _te.NotRequired[BackupServerSecurityRoleRestoreBackupScope]
+    restoreOptions: _te.NotRequired[BackupServerSecurityRoleRestoreOptions]
+class BackupServerSecurityRoleRestoreTargetScope(_t.TypedDict):
+    """Restore target scope of a security role."""
+    entireRestoreTargetScope: _te.NotRequired[bool]
+    """Indicates whether a security role can restore data to any target in the backup infrastructure."""
+    originalLocation: _te.NotRequired[bool | None]
+    """Indicates whether a security role can restore data to the original location."""
+    workloads: _te.NotRequired[_b.list[BackupServerSecurityRoleScopeWorkload] | None]
+    """Array of workloads to which a security role can restore data."""
+class BackupServerSecurityRoleScopeWorkload(_t.TypedDict):
+    """Objects of one workload type in a security role scope."""
+    type: _te.Required[BackupServerSecurityRoleWorkloadType]
+    objects: _te.NotRequired[_b.list[BackupServerSecurityRoleScopeWorkloadObject] | None]
+    """Array of objects in a security role scope."""
+class BackupServerSecurityRoleScopeWorkloadObject(_t.TypedDict):
+    """Object in a security role scope."""
+    type: _te.NotRequired[str | None]
+    """Type of an object, for example, `VirtualMachine`, `ProtectionGroup` or `Backup`."""
+    id: _te.Required[str]
+    """ID assigned to an object in Veeam Backup & Replication."""
+    name: _te.NotRequired[str | None]
+    """Name of an object."""
+    hostName: _te.NotRequired[str | None]
+    """Name of a server that manages an object, as the Veeam Backup & Replication server shows it."""
+    protectionGroupId: _te.NotRequired[str | None]
+    """ID assigned to a protection group that contains an object."""
+    parentObjectId: _te.NotRequired[str | None]
+    """ID assigned to a parent object of an object in a protection group, for example, the protection group or the container that contains a computer."""
+    folder: _te.NotRequired[str | None]
+    """Folder of an object."""
+    prismCentralId: _te.NotRequired[str | None]
+    """ID assigned to a Prism Central that manages an object."""
+    clusterId: _te.NotRequired[str | None]
+    """ID assigned to a cluster to which an object belongs."""
+    nodeId: _te.NotRequired[str | None]
+    """ID assigned to a Proxmox VE node of an object."""
+    cacheRepositoryId: _te.NotRequired[str | None]
+    """UID assigned to a cache repository of a tenant."""
+BackupServerSecurityRoleType: _te.TypeAlias = _t.Literal["Unknown", "System", "Custom", "External"]
+BackupServerSecurityRoleWorkloadType: _te.TypeAlias = _t.Literal["Unknown", "Backups", "VSphere", "HyperV", "Computers", "UnstructuredData", "ObjectStorage", "Jobs", "EntraIdTenant", "Nutanix", "Proxmox"]
+class BackupServerSecurityTrustee(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a trustee."""
+    name: _te.Required[str]
+    """Name of a trustee."""
+    type: _te.Required[BackupServerSecurityTrusteeType]
+    roleCount: _te.NotRequired[int]
+    """Number of security roles assigned to a trustee."""
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to an organization to which a trustee belongs."""
+BackupServerSecurityTrusteeType: _te.TypeAlias = _t.Literal["Unknown", "WindowsPrincipal", "CompanyUser", "ClaimMappingRule", "Company"]
 class BackupServerSimpleBackupCopyJob(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a job in Veeam Backup & Replication."""
@@ -2217,6 +2593,17 @@ class BackupServerSimpleBackupCopyJob(_t.TypedDict):
     _embedded: _te.NotRequired[EmbeddedForBackupServerJobChildren]
 BackupServerSimpleBackupCopyJobExpand: _te.TypeAlias = _t.Literal["BackupServerJob"]
 BackupServerStorageOptimization: _te.TypeAlias = _t.Literal["LocalTargetLarge", "LocalTarget", "LANTarget", "WANTarget", "LocalTargetLarge8192", "LocalTargetLarge4096"]
+class BackupServerSureBackupJob(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a job in Veeam Backup & Replication."""
+    uniqueUid: _te.NotRequired[str]
+    """UID assigned to a job in Veeam Service Provider Console."""
+    nextRunTime: _te.NotRequired[str | None]
+    """Date and time of the next scheduled job run."""
+    linkedJobUids: _te.NotRequired[_b.list[str]]
+    """Array of UIDs assigned to jobs linked to a SureBackup job."""
+    _embedded: _te.NotRequired[EmbeddedForBackupServerJobChildren]
+BackupServerSureBackupJobExpand: _te.TypeAlias = _t.Literal["BackupServerJob"]
 BackupServerTransactionLogsSettings: _te.TypeAlias = _t.Literal["process", "copyOnly"]
 class BackupServerVPowerNFSPortSettings(_t.TypedDict):
     mountPort: _te.NotRequired[int | None]
@@ -2242,6 +2629,12 @@ class BackupServerVcdVirtualMachine(_t.TypedDict):
     """UID assigned to a VMware Cloud Director organization."""
     vcdOrganizationName: _te.NotRequired[str | None]
     """Name assigned to a VMware Cloud Director organization."""
+class BackupServerVeeamDataCloudArchiveStorageContainer(_t.TypedDict):
+    """Archive storage container settings."""
+    folder: _te.Required[str]
+    """Name of a storage container."""
+    immutability: _te.NotRequired[BackupServerObjectStorageImmutability]
+    """Immutability settings."""
 class BackupServerVeeamDataCloudStorageAccount(_t.TypedDict):
     """Veeam account settings."""
     vault: _te.Required[BackupServerVeeamDataCloudVaultModel]
@@ -2267,6 +2660,21 @@ class BackupServerVeeamDataCloudVaultModel(_t.TypedDict):
     """Indicates whether a Veeam Data Cloud Vault is initialized."""
     folders: _te.NotRequired[_b.list[str] | None]
     """Array of folders located in the storage container."""
+class BackupServerVeeamVaultArchiveRepository(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a repository."""
+    description: _te.NotRequired[str | None]
+    """Description of a repository."""
+    name: _te.Required[str]
+    """Name of a repository."""
+    uniqueId: _te.NotRequired[str | None]
+    """Unique identifier assigned to a repository."""
+    taskLimitEnabled: _te.NotRequired[bool | None]
+    """Indicates whether the number of concurrent task is limited."""
+    maxTaskCount: _te.NotRequired[int | None]
+    """Maximum number of concurrent tasks."""
+    account: _te.Required[BackupServerVeeamDataCloudStorageAccount]
+    container: _te.Required[BackupServerVeeamDataCloudArchiveStorageContainer]
 class BackupServerVeeamVaultRepository(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a repository."""
@@ -2324,7 +2732,7 @@ class BackupServerVmJobObject(_t.TypedDict):
     """UID assigned to a protected VM."""
     name: _te.NotRequired[str]
     """Name of a VM."""
-    platform: _te.NotRequired[_t.Literal["Unknown", "vSphere", "HyperV", "Vcd", "NutanixAhv", "OVirtKvm", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt"]]
+    platform: _te.NotRequired[_t.Literal["Unknown", "vSphere", "HyperV", "Vcd", "NutanixAhv", "OVirtKvm", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt", "Platform9", "VergeOs", "OpenNebula", "Virtuozzo", "RedHatOpenStack"]]
     """VM platform."""
     hierarchyRef: _te.NotRequired[str]
     """Reference ID of a VM."""
@@ -2419,9 +2827,9 @@ class Certificate(_t.TypedDict):
     expirationDate: _te.Required[str]
     """Certificate expiration date."""
 class CloudAgent(_t.TypedDict):
-    """Information about a Veeam Cloud Connect server on which a management agent is deployed."""
+    """Information about a Veeam Cloud Connect site."""
     siteUid: _te.NotRequired[str]
-    """UID assigned to a Veeam Cloud Connect server on which a management agent is installed."""
+    """UID assigned to a Veeam Cloud Connect site."""
     siteName: _te.Required[str]
     """Name of a Veeam Cloud Connect site."""
     port: _te.NotRequired[int]
@@ -2447,7 +2855,7 @@ class CloudBackup(_t.TypedDict):
     """UID assigned to a tenant."""
     subTenantUid: _te.NotRequired[str | None]
     """UID assigned to a subtenant."""
-    type: _te.NotRequired[_t.Literal["Unknown", "VSphere", "HyperV", "Windows", "Linux", "Mac", "NAS", "VCD", "Tape", "AHV", "Azure", "Amazon", "RHV", "Google", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt"]]
+    type: _te.NotRequired[_t.Literal["Unknown", "VSphere", "HyperV", "Windows", "Linux", "Mac", "NAS", "VCD", "Tape", "AHV", "Azure", "Amazon", "RHV", "Google", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt", "Platform9", "VergeOs", "OpenNebula", "Virtuozzo", "RedHatOpenStack"]]
     """Type of a backed-up object."""
     siteUid: _te.NotRequired[str]
     """UID assigned to a Veeam Cloud Connect site."""
@@ -2468,11 +2876,13 @@ class CloudGateway(_t.TypedDict):
     """UID assigned to a Veeam Backup & Replication server."""
     gatewayPoolUid: _te.NotRequired[str | None]
     """UID assigned to a cloud gateway pool that includes the cloud gateway."""
-    port: _te.NotRequired[int]
+    port: _te.NotRequired[int | None]
     """Internal port that is listening to external connections."""
     externalPort: _te.NotRequired[int]
     """Port for external connections."""
-    externalAddress: _te.NotRequired[str]
+    description: _te.NotRequired[str | None]
+    """Description of a cloud gateway."""
+    externalAddress: _te.NotRequired[str | None]
     """IP address or DNS name of a network interface card on a cloud gateway used to communicate with tenant Veeam Backup & Replication servers."""
     externalIpList: _te.NotRequired[_b.list[str] | None]
     """List of available network interface cards."""
@@ -2482,17 +2892,70 @@ class CloudGateway(_t.TypedDict):
     """UID assigned to a server that performs a role of a cloud gateway."""
     isDisabled: _te.NotRequired[bool]
     """Indicates whether a cloud gateway is disabled."""
+    networkMode: _te.NotRequired[_t.Literal["Unknown", "Direct", "NAT"]]
+    """Network mode of a cloud gateway."""
     status: _te.NotRequired[_t.Literal["Unknown", "Healthy", "Warning", "Error"]]
     """Status of a cloud gateway."""
+class CloudGatewayHost(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a managed server."""
+    name: _te.NotRequired[str]
+    """Name of a managed server."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    osType: _te.NotRequired[_t.Literal["Unknown", "Windows", "Linux"]]
+    """Type of a managed server operating system."""
+    isAvailable: _te.NotRequired[bool | None]
+    """Indicates whether a managed server was accessible to a Veeam Backup & Replication server during the latest data collection."""
+    cloudGatewayUid: _te.NotRequired[str | None]
+    """UID assigned to a cloud gateway configured on the managed server."""
+class CloudGatewayInput(_t.TypedDict):
+    hostUid: _te.Required[str]
+    """UID assigned to a server that must perform the role of a cloud gateway."""
+    externalAddress: _te.NotRequired[str | None]
+    """IP address or DNS name of a network interface card on a cloud gateway used to communicate with tenant Veeam Backup & Replication servers."""
+    externalPort: _te.NotRequired[int]
+    """Port for external connections."""
+    port: _te.NotRequired[int]
+    """Internal port that is listening to external connections."""
+    networkMode: _te.NotRequired[_t.Literal["Unknown", "Direct", "NAT"]]
+    """Network mode of a cloud gateway."""
+    description: _te.NotRequired[str | None]
+    """Description of a cloud gateway."""
 class CloudGatewayPool(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a cloud gateway pool."""
-    name: _te.NotRequired[str]
+    name: _te.Required[str]
     """Name of a cloud gateway pool."""
+    description: _te.NotRequired[str | None]
+    """Description of a cloud gateway pool."""
     backupServerUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup & Replication server."""
     numberOfGateways: _te.NotRequired[int]
     """Number of cloud gateways added to a cloud gateway pool."""
+class CloudGatewayPoolInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a cloud gateway pool."""
+    description: _te.NotRequired[str | None]
+    """Description of a cloud gateway pool."""
+    cloudGatewayUids: _te.Required[_b.list[str]]
+    """Array of UIDs assigned to cloud gateways that must be included in a cloud gateway pool."""
+    cloudTenantUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to tenants to which a cloud gateway pool must be assigned."""
+class CloudPublicIpAddress(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a cloud public IP address."""
+    ipAddress: _te.NotRequired[str]
+    """Public IP address."""
+    tenantUid: _te.NotRequired[str | None]
+    """UID assigned to a tenant to which the IP address is allocated."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+class CloudPublicIpAddressInput(_t.TypedDict):
+    ipAddressLowerBound: _te.Required[str]
+    """First IP address in a range of public IP addresses that must be added to the pool."""
+    ipAddressUpperBound: _te.Required[str]
+    """Last IP address in a range of public IP addresses that must be added to the pool."""
 class CloudRepositoryConnectionSettings(_t.TypedDict):
     """Settings required to connect a cloud repository that is used as a target location for backups."""
     backupResourceUid: _te.Required[str]
@@ -2621,10 +3084,24 @@ class CompanyBackupServerManagement(_t.TypedDict):
     """Managed Veeam Backup & Replication server quota."""
     backupServerQuota: _te.NotRequired[int | None]
     """Number of Veeam Backup & Replication servers that a company is allowed to manage."""
+    permissionsMode: _te.NotRequired[_t.Literal["Unknown", "SelfServicePortal", "GlobalPermissions", "ReadOnly"]]
+    """Permissions model of a company on its managed Veeam Backup & Replication servers."""
+    isBackupOperatorEnabled: _te.NotRequired[bool]
+    """Indicates whether a company is granted the Backup Operator role on managed Veeam Backup & Replication servers."""
+    isRestoreOperatorEnabled: _te.NotRequired[bool]
+    """Indicates whether a company is granted the Restore Operator role on managed Veeam Backup & Replication servers."""
+    isRbacRuleCreationEnabled: _te.NotRequired[bool]
+    """Indicates whether a company can manage security roles on its managed Veeam Backup & Replication servers."""
 CompanyExpand: _te.TypeAlias = _t.Literal["Organization"]
 class CompanyHostedServices(_t.TypedDict):
     isVbPublicCloudManagementEnabled: _te.NotRequired[bool]
     """Indicates whether a company is allowed to manage public cloud appliances."""
+    isRbacPermissionsEnabled: _te.NotRequired[bool]
+    """Indicates whether RBAC permission management is enabled for hosted Veeam Backup & Replication resources of a company."""
+    isRbacRuleCreationEnabled: _te.NotRequired[bool]
+    """Indicates whether a company can manage security roles on hosted Veeam Backup & Replication servers."""
+    rbacStorageQuotaGb: _te.NotRequired[int | None]
+    """Storage quota of each repository that Veeam Service Provider Console assigns to a company from the repository scope of the master role of the company on a hosted Veeam Backup & Replication server, in GB."""
 class CompanyHostedVbrBackupResource(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a company hosted repository resource."""
@@ -2648,6 +3125,8 @@ class CompanyHostedVbrResource(_t.TypedDict):
     companyUid: _te.NotRequired[str | None]
     """UID assigned to a company."""
     isWholeServerAssigned: _te.NotRequired[bool]
+    rbacRoleUid: _te.NotRequired[str | None]
+    """UID assigned to a security role that is the master role of the company on the Veeam Backup & Replication server."""
     isJobSchedulingEnabled: _te.NotRequired[bool]
     """Indicates whether job schedule can be enabled."""
 class CompanyHostedVbrResourceInput(_t.TypedDict):
@@ -2657,11 +3136,13 @@ class CompanyHostedVbrResourceInput(_t.TypedDict):
     """UID assigned to a Veeam Backup & Replication server that will provide resources to a company."""
     friendlyName: _te.Required[str]
     """Friendly name of a company hosted resource."""
-    isJobSchedulingEnabled: _te.NotRequired[bool]
+    isJobSchedulingEnabled: _te.NotRequired[bool | None]
     """Defines whether job schedule can be enabled."""
     companyUid: _te.NotRequired[str]
     """UID assigned to a company."""
     isWholeServerAssigned: _te.NotRequired[bool]
+    rbacRoleUid: _te.NotRequired[str | None]
+    """UID assigned to a security role that is the master role of the company on the Veeam Backup & Replication server."""
 class CompanyHostedVbrTagResource(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a company tag resource."""
@@ -3012,7 +3493,7 @@ class CompanyVb365ResourceInput(_t.TypedDict):
     """UID assigned to a Veeam Backup for Microsoft 365 Server."""
     friendlyName: _te.Required[str]
     """Friendly name of a Veeam Backup for Microsoft 365 resource."""
-    isJobSchedulingEnabled: _te.NotRequired[bool]
+    isJobSchedulingEnabled: _te.NotRequired[bool | None]
     """Defines whether job schedule can be enabled."""
     companyUid: _te.NotRequired[str]
     """UID assigned to a company."""
@@ -3180,6 +3661,39 @@ class CurrentLicenseUsageWorkloadByPlatform(_t.TypedDict):
     """Number of objects that were activated within the current calendar month."""
     usedCount: _te.Required[int]
     """Number of objects that have licenses assigned and are fully managed by Veeam Service Provider Console."""
+class CustomEmailTemplate(_t.TypedDict):
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization for which the template is configured."""
+    emailType: _te.NotRequired[EmailTemplateType]
+    scope: _te.NotRequired[EmailTemplateScope]
+    templateBody: _te.NotRequired[str | None]
+    """Template body in the Scriban template language."""
+    isInherited: _te.NotRequired[bool]
+    """Indicates whether the template is inherited from the manager organization."""
+    contractVersion: _te.NotRequired[int]
+    """Version of the set of template variables for which the template was created."""
+    isOutdated: _te.NotRequired[bool]
+    """Indicates whether the template was created for an earlier version of the set of template variables."""
+class CustomEmailTemplateCheckInput(_t.TypedDict):
+    scope: _te.NotRequired[EmailTemplateScope | None]
+    """Scope of a saved template that must be validated or previewed."""
+    templateBody: _te.NotRequired[str | None]
+    """Template body in the Scriban template language."""
+class CustomEmailTemplateInput(_t.TypedDict):
+    scope: _te.Required[EmailTemplateScope]
+    templateBody: _te.Required[str]
+    """Template body in the Scriban template language."""
+class CustomEmailTemplatePreviewResult(_t.TypedDict):
+    html: _te.NotRequired[str | None]
+    """HTML code of an email message."""
+    validation: _te.NotRequired[CustomEmailTemplateValidationResult]
+class CustomEmailTemplateValidationResult(_t.TypedDict):
+    isValid: _te.NotRequired[bool]
+    """Indicates whether a template can be saved and used."""
+    errors: _te.NotRequired[_b.list[EmailTemplateIssue]]
+    """Array of issues that prevent a template from being used."""
+    warnings: _te.NotRequired[_b.list[EmailTemplateIssue]]
+    """Array of issues that do not prevent a template from being used."""
 class CustomWelcomeEmailTemplate(_t.TypedDict):
     organizationUid: _te.NotRequired[str]
     """UID assigned to an organization."""
@@ -3195,6 +3709,52 @@ class CustomWelcomeEmailTemplate(_t.TypedDict):
     """Indicates whether an email message template is selected by default."""
 DaysOfWeek: _te.TypeAlias = _t.Literal["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 DaysOfWeekNullable: _te.TypeAlias = _t.Literal["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+class DcpConfiguration(_t.TypedDict):
+    status: _te.Required[_t.Literal["Unknown", "NotConfigured", "Configured", "Warning", "Error"]]
+    """Status of the Veeam DataAI Command Platform plugin configuration."""
+    statusMessage: _te.NotRequired[str | None]
+    """Status message of the Veeam DataAI Command Platform plugin."""
+    lastUpdate: _te.NotRequired[str | None]
+    """Date of the latest status update."""
+class DcpOnboardingInfo(_t.TypedDict):
+    status: _te.Required[_t.Literal["Unknown", "NotOnboarded", "OnboardingInProgress", "Onboarded", "OnboardingFailed"]]
+    """Onboarding status of the Veeam Service Provider Console server in Veeam DataAI Command Platform."""
+    statusMessage: _te.NotRequired[str | None]
+    """Additional status details, such as an onboarding failure reason."""
+    dcpTenantId: _te.NotRequired[str | None]
+    """ID assigned to a Veeam DataAI Command Platform tenant to which the Veeam Service Provider Console server is onboarded."""
+    dcpRegion: _te.NotRequired[str | None]
+    """Region of an onboarded Veeam DataAI Command Platform tenant."""
+    onboardingUrl: _te.NotRequired[str | None]
+    """URL used to continue onboarding in Veeam DataAI Command Platform."""
+    dcpUrl: _te.NotRequired[str | None]
+    """URL of a Veeam DataAI Command Platform page that issues a registration code for the Veeam Service Provider Console server."""
+    dcpInstance: _te.NotRequired[str | None]
+    """URL of a Veeam DataAI Command Platform instance to which the Veeam Service Provider Console server is onboarded."""
+class DcpOrganization(_t.TypedDict):
+    dcpOrganizationId: _te.NotRequired[str]
+    """UID assigned to a Veeam DataAI Command Platform organization."""
+    name: _te.NotRequired[str]
+    """Name of a Veeam DataAI Command Platform organization."""
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to a mapped company."""
+class DcpOrganizationInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a Veeam DataAI Command Platform organization."""
+class DcpRegistrationInfo(_t.TypedDict):
+    status: _te.Required[_t.Literal["Unknown", "NotRegistered", "Registered", "Failed"]]
+    """Registration status of the Veeam Service Provider Console server in Veeam DataAI Command Platform."""
+    statusMessage: _te.NotRequired[str | None]
+    """Additional status details, such as a registration failure reason."""
+    dcpTenantId: _te.NotRequired[str | None]
+    """ID assigned to a Veeam DataAI Command Platform tenant with which the Veeam Service Provider Console server is registered."""
+    dcpRegion: _te.NotRequired[str | None]
+    """Region of a Veeam DataAI Command Platform tenant with which the Veeam Service Provider Console server is registered."""
+    dcpInstance: _te.NotRequired[str | None]
+    """URL of a Veeam DataAI Command Platform instance with which the Veeam Service Provider Console server is registered."""
+class DcpRegistrationRequest(_t.TypedDict):
+    bootstrapToken: _te.Required[str]
+    """Registration code issued by Veeam DataAI Command Platform."""
 class DeploySchedule(_t.TypedDict):
     dateTime: _te.Required[str]
     """Date and time when the deployment must start."""
@@ -3399,8 +3959,18 @@ EAzureAccountEnvironmentId: _te.TypeAlias = _t.Literal["Global", "China", "UsGov
 EAzureAccountEnvironmentIdReadonly: _te.TypeAlias = _t.Literal["Global", "China", "UsGovernment"]
 EAzureEnvironmentId: _te.TypeAlias = _t.Literal["Global", "Germany", "China", "UsGovernment"]
 EAzureEnvironmentIdReadonly: _te.TypeAlias = _t.Literal["Global", "Germany", "China", "UsGovernment"]
+EHostedAgentTargetType: _te.TypeAlias = _t.Literal["Unknown", "CloudConnect", "VeeamOne", "VeeamBackupOffice365", "Vbr", "EnterpriseManager", "ExternalPluginProduct"]
 EPublicCloudObjectCreatingState: _te.TypeAlias = _t.Literal["None", "Creating", "Failed"]
 EVbApplianceDeploymentStatus: _te.TypeAlias = _t.Literal["Unknown", "Success", "Warning", "Failed", "Installing", "Upgrading", "Connecting", "UpdateCredentials", "ServiceAccountCreating"]
+class EmailTemplateIssue(_t.TypedDict):
+    message: _te.NotRequired[str]
+    """Description of an issue."""
+    line: _te.NotRequired[int]
+    """Number of a template body line that contains an issue."""
+    column: _te.NotRequired[int]
+    """Number of a template body column that contains an issue."""
+EmailTemplateScope: _te.TypeAlias = _t.Literal["Unknown", "CurrentObject", "ChildObjects"]
+EmailTemplateType: _te.TypeAlias = _t.Literal["Unknown", "Welcome", "TenantWelcome", "PasswordReset", "TestEmail", "AlarmGlobal", "AlarmSummary", "DiscoveryGlobal", "DiscoverySummary", "BackupReport", "LicenseReport", "Invoice", "IntegratorCompany", "Subtenant"]
 class EmbeddedForBackupServerJobChildren(_t.TypedDict):
     """Resource representation of the related Veeam Backup & Replication server job entity."""
     backupServerJob: _te.NotRequired[BackupServerJob | None]
@@ -3423,10 +3993,14 @@ class EmbeddedForOrganizationChildren(_t.TypedDict):
     """Resource representation of the related organization entity."""
     organization: _te.NotRequired[Organization | None]
     """Resource representation of an organization."""
+class EmbeddedForPulseTenantChildren(_t.TypedDict):
+    """Resource representation of the related VCSP Pulse tenant entity."""
+    pulseTenant: _te.NotRequired[PulseTenant | None]
+    """Resource representation of a VCSP Pulse tenant."""
 class EmbeddedForWindowsDiscoveryRuleChildren(_t.TypedDict):
     """Resource representation of the related Windows discovery rule entity."""
     discoveryRule: _te.NotRequired[DiscoveryRule | None]
-    """Resource representation of a descovery rule."""
+    """Resource representation of a discovery rule."""
     windowsDiscoveryRule: _te.NotRequired[WindowsDiscoveryRule | None]
     """Resource representation of a Windows discovery rule."""
 class EmptyResponse(_t.TypedDict):
@@ -3474,19 +4048,92 @@ class FilterExpression(_t.TypedDict):
     value: _te.NotRequired[_b.dict[str, _t.Any] | None]
     """Resource property value."""
 FilterParameter: _te.TypeAlias = _b.list[FilterExpression]
+class GeneratedReport(_t.TypedDict):
+    instanceUid: _te.Required[str]
+    """UID assigned to a generated report."""
+    configurationId: _te.NotRequired[int | None]
+    """ID assigned to a report configuration from which the report was generated."""
+    name: _te.NotRequired[str]
+    """Name of a report configuration from which the report was generated."""
+    type: _te.NotRequired[ReportType]
+    """Report type."""
+    aggregationMode: _te.NotRequired[_t.Literal["Unknown", "Summary", "Individual"]]
+    """Report aggregation mode."""
+    accessMode: _te.NotRequired[_t.Literal["Unknown", "Public", "Private"]]
+    """Report access mode."""
+    creationDate: _te.NotRequired[str]
+    """Date and time when a report was generated."""
+    fileName: _te.NotRequired[str]
+    """Name of the PDF file of a generated report."""
+    sendingState: _te.NotRequired[_t.Literal["Unknown", "Ready", "Sending", "Sent", "Warning", "Failed"]]
+    """State of the latest email delivery of a report."""
+    companyUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to companies whose data is included in a report."""
+    locationUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to locations whose data is included in a report."""
 class GrantPublicCloudCredentialsForMigrationResult(_t.TypedDict):
     accountUid: _te.Required[str]
     """UID assigned to an account."""
     success: _te.Required[bool]
     """Indicates whether permissions are granted successfully."""
-    message: _te.NotRequired[str | None]
+    message: _te.Required[str | None]
 class HostedAgentLinuxSaveParams(_t.TypedDict):
     clusteredAgentUid: _te.NotRequired[str | None]
     """UID assigned to a clustered agent registration in case a management agent runs on a secondary node of a High Availability cluster."""
     managementAgentUid: _te.NotRequired[str | None]
     """UID assigned to a management agent."""
-    description: _te.Required[str | None]
+    connectionCredential: _te.Required[VeeamUpdaterConnectionCredential]
+    description: _te.NotRequired[str | None]
     """Description of a deployment."""
+class HostedBackupServer(_t.TypedDict):
+    managementAgentUid: _te.NotRequired[str]
+    """UID assigned to a management agent that represents a hosted Veeam Backup & Replication server registration."""
+    backupServerUid: _te.NotRequired[str | None]
+    """UID assigned to a Veeam Backup & Replication server."""
+    hostName: _te.Required[str]
+    """Host name or IP address of a Veeam Backup & Replication server."""
+    port: _te.Required[int]
+    """TCP port used to connect to a Veeam Backup & Replication server."""
+    description: _te.NotRequired[str | None]
+    """User-defined description of a registration."""
+    connectionAccount: _te.Required[HostedVbrConnectionAccount]
+    """Credentials of an account that Veeam Service Provider Console uses to connect to and validate a Veeam Backup & Replication server."""
+    serviceAccount: _te.NotRequired[ManagementAgentServiceAccount | None]
+    """Account under which the Veeam Service Provider Console management agent service runs on a Veeam Backup & Replication server."""
+    status: _te.NotRequired[HostedBackupServerStatus]
+    """Status of a hosted Veeam Backup & Replication server."""
+    backupServerVersion: _te.NotRequired[str | None]
+    """Version of Veeam Backup & Replication installed on a server."""
+    backupServerVersionStatus: _te.NotRequired[HostedBackupServerVersionStatus]
+    """Update status of a Veeam Backup & Replication version installed on a server."""
+    deployStatus: _te.NotRequired[HostedBackupServerDeployStatus]
+    """Status of management agent deployment on a hosted Veeam Backup & Replication server."""
+    lastContactTime: _te.NotRequired[str | None]
+    """Date and time of the latest successful contact with the management agent."""
+class HostedBackupServerConnectionSettings(_t.TypedDict):
+    hostName: _te.Required[str]
+    """Host name or IP address of a Veeam Backup & Replication server."""
+    port: _te.Required[int]
+    """TCP port used to connect to a Veeam Backup & Replication server."""
+    description: _te.NotRequired[str | None]
+    """User-defined description of a registration."""
+    connectionAccount: _te.Required[HostedVbrConnectionAccount]
+    """Credentials of an account that Veeam Service Provider Console uses to connect to and validate a Veeam Backup & Replication server."""
+    serviceAccount: _te.NotRequired[ManagementAgentServiceAccount | None]
+    """Account under which the Veeam Service Provider Console management agent service runs on a Veeam Backup & Replication server."""
+HostedBackupServerDeployStatus: _te.TypeAlias = _t.Literal["Unknown", "Success", "Warning", "Failed", "Installing", "Upgrading", "Patching", "Downloading"]
+HostedBackupServerStatus: _te.TypeAlias = _t.Literal["Unknown", "Healthy", "Warning", "Inaccessible", "Unlicensed", "Error", "Processing"]
+HostedBackupServerVersionStatus: _te.TypeAlias = _t.Literal["Unknown", "UpToDate", "Outdated", "PatchAvailable", "Unsupported"]
+class HostedManagementAgentDeploymentSettings(_t.TypedDict):
+    serviceAccount: _te.NotRequired[ManagementAgentServiceAccount | None]
+    """Account under which the management agent service runs on a target computer."""
+    description: _te.NotRequired[str | None]
+    """User-defined description of a management agent."""
+class HostedVbrConnectionAccount(_t.TypedDict):
+    userName: _te.Required[str]
+    """User name of an account with local administrator and Veeam Backup & Replication administrator privileges on the server."""
+    password: _te.NotRequired[str | None]
+    """Password for the account."""
 class IdentityProvider(_t.TypedDict):
     name: _te.Required[str]
     """Name of an identity provider."""
@@ -3573,6 +4220,25 @@ class IdentityProviderSettings(_t.TypedDict):
     """Indicates whether an identity provider is enabled."""
     organizationUid: _te.NotRequired[str]
     """UID assigned to an organization."""
+class IdentityProviderSettingsBase(_t.TypedDict):
+    name: _te.NotRequired[str]
+    """Name of an identity provider."""
+    displayName: _te.NotRequired[str]
+    """Display name of an identity provider."""
+    template: _te.NotRequired[IdentityProviderTemplate]
+    type: _te.NotRequired[IdentityProviderType]
+    enabled: _te.NotRequired[bool]
+    """Indicates whether an identity provider is enabled."""
+    configurationCompleted: _te.NotRequired[bool]
+    """Indicates whether the identity provider configuration is completed."""
+    configurationValidationSucceeded: _te.NotRequired[bool]
+    """Indicates whether an identity provider successfully passed validation procedure."""
+    errorMessage: _te.NotRequired[str | None]
+    """Error message."""
+    rulesCount: _te.NotRequired[int]
+    """Number of mapping rules configured for an identity provider."""
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization."""
 class IdentityProviderSettingsInput(_t.TypedDict):
     name: _te.Required[str]
     """Name of an identity provider."""
@@ -3586,7 +4252,7 @@ class IdentityProviderSettingsInput(_t.TypedDict):
     enabled: _te.NotRequired[bool]
     """Indicates whether an identity provider is enabled."""
 IdentityProviderTemplate: _te.TypeAlias = _t.Literal["Unknown", "Keycloak", "ADFS", "Okta", "Custom"]
-IdentityProviderType: _te.TypeAlias = _t.Literal["Unknown", "SAML2"]
+IdentityProviderType: _te.TypeAlias = _t.Literal["Unknown", "SAML2", "Oidc"]
 class InstallCertificate(_t.TypedDict):
     thumbprint: _te.Required[str]
     """Certificate thumbprint in the Certificate Store."""
@@ -3615,7 +4281,7 @@ class Invoice(_t.TypedDict):
     """Type of an invoice."""
     data: _te.Required[InvoiceData]
 class InvoiceCharge(_t.TypedDict):
-    category: _te.NotRequired[_t.Literal["Unknown", "ManagedServices", "MonitoredServices", "ManagedRemoteVm", "ManagedRemoteServer", "ManagedRemoteWorkstation", "ManagedRemoteCdpVm", "ManagedHostedVm", "ManagedHostedServer", "ManagedHostedWorkstation", "ManagedHostedCdpVm", "RemoteShortTermBackup", "RemoteLongTermBackup", "RemoteSourceAmountOfData", "HostedShortTermBackup", "HostedLongTermBackup", "HostedSourceAmountOfData", "ManagedRemoteCloudVm", "ManagedHostedCloudVm", "PublicCloudRemoteFileShare", "PublicCloudRemoteDatabase", "PublicCloudRemoteBackupSize", "PublicCloudRemoteArchiveSize", "PublicCloudHostedFileShare", "PublicCloudHostedDatabase", "PublicCloudHostedBackupSize", "PublicCloudHostedArchiveSize", "CloudVmBackup", "CloudServerBackup", "CloudWorkstationBackup", "CloudBackupDataTransferOut", "CloudRepositoryAllocatedSpace", "CloudRepositoryConsumedSpace", "CloudInsiderProtection", "CloudPerformanceTierConsumedSpace", "CloudCapacityTierConsumedSpace", "CloudArchiveTierConsumedSpace", "WindowsDesktopOSRemote", "WindowsServerOSRemote", "LinuxOSRemote", "MacOSRemote", "WindowsDesktopOSHosted", "WindowsServerOSHosted", "LinuxOSHosted", "MacOSHosted", "CloudVmReplica", "CloudVmCdpReplica", "CloudVmReplicaConsumedStorage", "CloudVmReplicaConsumedMemory", "CloudVmReplicaComputeResources", "CloudReplicationDataTransferOut", "Vb365RemoteUser", "Vb365RemoteBackupSize", "Vb365RemoteArchiveSize", "Vb365HostedUser", "Vb365HostedBackupSize", "Vb365HostedArchiveSize", "LicVspcWorkstation", "LicVspcServer", "LicStandardVbrVm", "LicStandardVbrWorkstation", "LicStandardVbrServer", "LicStandardVbrApplication", "LicStandardVbrMicrosoftEntraId", "LicStandardVbrFileShare", "LicStandardVbrObjectStorage", "LicEnterpriseVbrVm", "LicEnterpriseVbrWorkstation", "LicEnterpriseVbrServer", "LicEnterpriseVbrApplication", "LicEnterpriseVbrMicrosoftEntraId", "LicEnterpriseVbrFileShare", "LicEnterpriseVbrObjectStorage", "LicEnterprisePlusVbrVm", "LicEnterprisePlusVbrWorkstation", "LicEnterprisePlusVbrServer", "LicEnterprisePlusVbrApplication", "LicEnterprisePlusVbrMicrosoftEntraId", "LicEnterprisePlusVbrFileShare", "LicEnterprisePlusVbrObjectStorage", "LicVccBackupVm", "LicVccReplicaVm", "LicVccServer", "LicVccWorkstation", "LicVb365User", "LicPublicCloudVm", "LicPublicCloudDatabase", "LicPublicCloudFileShare", "LicVeeamOneMonitoredObject", "VbrRepositoryRemoteConsumedSpace", "VbrRepositoryRemoteAllocatedSpace", "VbrRepositoryHostedConsumedSpace", "VbrRepositoryHostedAllocatedSpace", "PublicCloudRemoteNetwork", "PublicCloudRemoteNetworkBackupServices", "PublicCloudHostedNetwork", "PublicCloudHostedNetworkBackupServices", "Vb365RemoteEducationalUser", "Vb365RemoteRepositoryAllocatedSpace", "Vb365HostedEducationalUser", "Vb365HostedRepositoryAllocatedSpace", "LicStandardVbrCloudVm", "LicStandardVbrCloudFileShare", "LicStandardVbrCloudDatabase", "LicEnterpriseVbrCloudVm", "LicEnterpriseVbrCloudFileShare", "LicEnterpriseVbrCloudDatabase", "LicEnterprisePlusVbrCloudVm", "LicEnterprisePlusVbrCloudFileShare", "LicEnterprisePlusVbrCloudDatabase", "LicFoundationVdpVm", "LicFoundationVdpWorkstation", "LicFoundationVdpServer", "LicFoundationVdpApplication", "LicFoundationVdpFileShare", "LicFoundationVdpObjectStorage", "LicFoundationVdpMicrosoftEntraId", "LicFoundationVdpCloudVm", "LicFoundationVdpCloudFileShare", "LicFoundationVdpCloudDatabase", "LicAdvancedVdpVm", "LicAdvancedVdpWorkstation", "LicAdvancedVdpServer", "LicAdvancedVdpApplication", "LicAdvancedVdpFileShare", "LicAdvancedVdpObjectStorage", "LicAdvancedVdpMicrosoftEntraId", "LicAdvancedVdpCloudVm", "LicAdvancedVdpCloudFileShare", "LicAdvancedVdpCloudDatabase", "LicPremiumVdpVm", "LicPremiumVdpWorkstation", "LicPremiumVdpServer", "LicPremiumVdpApplication", "LicPremiumVdpFileShare", "LicPremiumVdpObjectStorage", "LicPremiumVdpMicrosoftEntraId", "LicPremiumVdpCloudVm", "LicPremiumVdpCloudFileShare", "LicPremiumVdpCloudDatabase", "External", "RepoUsageByLabelRemote", "RepoUsageByLabelHosted", "RepoUsageByLabelRemoteUnspecified", "RepoUsageByLabelHostedUnspecified"]]
+    category: _te.NotRequired[_t.Literal["Unknown", "ManagedServices", "MonitoredServices", "ManagedRemoteVm", "ManagedRemoteServer", "ManagedRemoteWorkstation", "ManagedRemoteCdpVm", "ManagedHostedVm", "ManagedHostedServer", "ManagedHostedWorkstation", "ManagedHostedCdpVm", "RemoteShortTermBackup", "RemoteLongTermBackup", "RemoteSourceAmountOfData", "HostedShortTermBackup", "HostedLongTermBackup", "HostedSourceAmountOfData", "ManagedRemoteCloudVm", "ManagedHostedCloudVm", "PublicCloudRemoteFileShare", "PublicCloudRemoteDatabase", "PublicCloudRemoteBackupSize", "PublicCloudRemoteArchiveSize", "PublicCloudHostedFileShare", "PublicCloudHostedDatabase", "PublicCloudHostedBackupSize", "PublicCloudHostedArchiveSize", "CloudVmBackup", "CloudServerBackup", "CloudWorkstationBackup", "CloudBackupDataTransferOut", "CloudRepositoryAllocatedSpace", "CloudRepositoryConsumedSpace", "CloudInsiderProtection", "CloudPerformanceTierConsumedSpace", "CloudCapacityTierConsumedSpace", "CloudArchiveTierConsumedSpace", "WindowsDesktopOSRemote", "WindowsServerOSRemote", "LinuxOSRemote", "MacOSRemote", "WindowsDesktopOSHosted", "WindowsServerOSHosted", "LinuxOSHosted", "MacOSHosted", "CloudVmReplica", "CloudVmCdpReplica", "CloudVmReplicaConsumedStorage", "CloudVmReplicaConsumedMemory", "CloudVmReplicaComputeResources", "CloudReplicationDataTransferOut", "Vb365RemoteUser", "Vb365RemoteBackupSize", "Vb365RemoteArchiveSize", "Vb365HostedUser", "Vb365HostedBackupSize", "Vb365HostedArchiveSize", "LicVspcWorkstation", "LicVspcServer", "LicStandardVbrVm", "LicStandardVbrWorkstation", "LicStandardVbrServer", "LicStandardVbrApplication", "LicStandardVbrMicrosoftEntraId", "LicStandardVbrFileShare", "LicStandardVbrObjectStorage", "LicEnterpriseVbrVm", "LicEnterpriseVbrWorkstation", "LicEnterpriseVbrServer", "LicEnterpriseVbrApplication", "LicEnterpriseVbrMicrosoftEntraId", "LicEnterpriseVbrFileShare", "LicEnterpriseVbrObjectStorage", "LicEnterprisePlusVbrVm", "LicEnterprisePlusVbrWorkstation", "LicEnterprisePlusVbrServer", "LicEnterprisePlusVbrApplication", "LicEnterprisePlusVbrMicrosoftEntraId", "LicEnterprisePlusVbrFileShare", "LicEnterprisePlusVbrObjectStorage", "LicVccBackupVm", "LicVccReplicaVm", "LicVccServer", "LicVccWorkstation", "LicVb365User", "LicPublicCloudVm", "LicPublicCloudDatabase", "LicPublicCloudFileShare", "LicVeeamOneMonitoredObject", "VbrRepositoryRemoteConsumedSpace", "VbrRepositoryRemoteAllocatedSpace", "VbrRepositoryHostedConsumedSpace", "VbrRepositoryHostedAllocatedSpace", "PublicCloudRemoteNetwork", "PublicCloudRemoteNetworkBackupServices", "PublicCloudHostedNetwork", "PublicCloudHostedNetworkBackupServices", "Vb365RemoteEducationalUser", "Vb365RemoteRepositoryAllocatedSpace", "Vb365HostedEducationalUser", "Vb365HostedRepositoryAllocatedSpace", "LicStandardVbrCloudVm", "LicStandardVbrCloudFileShare", "LicStandardVbrCloudDatabase", "LicEnterpriseVbrCloudVm", "LicEnterpriseVbrCloudFileShare", "LicEnterpriseVbrCloudDatabase", "LicEnterprisePlusVbrCloudVm", "LicEnterprisePlusVbrCloudFileShare", "LicEnterprisePlusVbrCloudDatabase", "LicFoundationVdpVm", "LicFoundationVdpWorkstation", "LicFoundationVdpServer", "LicFoundationVdpApplication", "LicFoundationVdpFileShare", "LicFoundationVdpObjectStorage", "LicFoundationVdpMicrosoftEntraId", "LicFoundationVdpCloudVm", "LicFoundationVdpCloudFileShare", "LicFoundationVdpCloudDatabase", "LicAdvancedVdpVm", "LicAdvancedVdpWorkstation", "LicAdvancedVdpServer", "LicAdvancedVdpApplication", "LicAdvancedVdpFileShare", "LicAdvancedVdpObjectStorage", "LicAdvancedVdpMicrosoftEntraId", "LicAdvancedVdpCloudVm", "LicAdvancedVdpCloudFileShare", "LicAdvancedVdpCloudDatabase", "LicPremiumVdpVm", "LicPremiumVdpWorkstation", "LicPremiumVdpServer", "LicPremiumVdpApplication", "LicPremiumVdpFileShare", "LicPremiumVdpObjectStorage", "LicPremiumVdpMicrosoftEntraId", "LicPremiumVdpCloudVm", "LicPremiumVdpCloudFileShare", "LicPremiumVdpCloudDatabase", "External", "RepoUsageByLabelRemote", "RepoUsageByLabelHosted", "RepoUsageByLabelRemoteUnspecified", "RepoUsageByLabelHostedUnspecified", "VdcMicrosoft365Advanced", "VdcMicrosoft365AdvancedPlus", "VdcMicrosoft365Premium", "VdcMicrosoft365PremiumPlus", "VdcMicrosoft365Express", "VdcMicrosoft365Foundation", "VdcMicrosoftEntraId", "VdcAzureFoundation", "VdcVaultAzureCoreRegionFoundation", "VdcVaultAzureNonCoreRegionFoundation", "VdcVaultAzureCoreRegionAdvanced", "VdcVaultAzureNonCoreRegionAdvanced", "VdcVaultAwsCoreRegionFoundation", "VdcVaultAwsNonCoreRegionFoundation", "VdcVaultAwsCoreRegionAdvanced", "VdcVaultAzureArchive", "VdcSalesforceAdvanced", "VdcIntelligentResOpsFoundationSaasForM365", "VdcIntelligentResOpsAdvancedSaasForM365"]]
     """Category of the consumed service."""
     measure: _te.NotRequired[_t.Literal["None", "Bytes", "KB", "MB", "GB", "TB", "PB", "Seconds", "Minutes", "Hours", "Days", "Weeks", "Months", "Units"]]
     """Measurement units of consumed service."""
@@ -3624,7 +4290,7 @@ class InvoiceCharge(_t.TypedDict):
     net: _te.NotRequired[float | None]
     """Final cost of consumed service."""
     gross: _te.NotRequired[float | None]
-    """Cost of consumed service before applying descount and taxes."""
+    """Cost of consumed service before applying discount and taxes."""
     discount: _te.NotRequired[float | None]
     """Discounted amount."""
     tax: _te.NotRequired[float | None]
@@ -3677,7 +4343,7 @@ class JobSessionHeatmapDailyData(_t.TypedDict):
     """Array of job sessions."""
 JobSessionHeatmapJobResult: _te.TypeAlias = _t.Literal["Unknown", "Success", "Warning", "Failed"]
 JobSessionHeatmapJobType: _te.TypeAlias = _t.Literal["Unknown", "Backup", "Replication", "BackupCopy", "BackupToTape", "FfileToTape", "Copy", "SureBackup", "Snapshot", "RemoteSnapshot", "Archive"]
-JobSessionHeatmapPlatformType: _te.TypeAlias = _t.Literal["Unknown", "Physical", "VSphere", "VCD", "HyperV", "AHV", "Aws", "Azure", "Google", "Microsoft365", "RHV", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt"]
+JobSessionHeatmapPlatformType: _te.TypeAlias = _t.Literal["Unknown", "Physical", "VSphere", "VCD", "HyperV", "AHV", "Aws", "Azure", "Google", "Microsoft365", "RHV", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt", "Platform9", "VergeOs", "OpenNebula", "Virtuozzo", "RedHatOpenStack"]
 class JobSessionHeatmapSession(_t.TypedDict):
     jobName: _te.NotRequired[str]
     """Name of a job."""
@@ -3710,6 +4376,21 @@ class JobSessionHeatmapSession(_t.TypedDict):
     workloadType: _te.NotRequired[JobSessionHeatmapWorkloadType]
     platformType: _te.NotRequired[JobSessionHeatmapPlatformType]
 JobSessionHeatmapWorkloadType: _te.TypeAlias = _t.Literal["Unknown", "Vm", "Computer", "FileShare", "ObjectStorage", "Logs", "User", "File", "CloudVM", "CloudFileShare", "CloudDatabase", "CloudNetwork"]
+class JobStatusReportParameters(_t.TypedDict):
+    reportInterval: _te.Required[ReportRpoInterval]
+    """Reporting interval."""
+    platformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "VirtualInfrastructure", "PublicCloud"]] | None]
+    """Array of platform categories included in the report."""
+    jobTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Backup", "Replication", "Archive", "BackupCopy", "Snapshot", "RemoteSnapshot", "Copy", "BackupToTape", "FileToTape", "SureBackup", "Other"]] | None]
+    """Array of job types included in a report."""
+    includeMask: _te.NotRequired[str | None]
+    """Comma-separated list of job names included in a report."""
+    excludeMask: _te.NotRequired[str | None]
+    """Comma-separated list of job names excluded from a report."""
+    includeOnlyWarningsAndErrors: _te.NotRequired[bool]
+    """Indicates whether jobs that completed successfully are omitted from the report."""
+    doNotShowNotExecutedJobs: _te.NotRequired[bool]
+    """Indicates whether jobs that did not run within the reporting interval are omitted from the report."""
 JsonPatch = _t.TypedDict("JsonPatch", {"op": _te.Required[_t.Literal["add", "replace", "test", "remove", "move", "copy"]], "value": _te.Required[str], "from": _te.NotRequired[str | None], "path": _te.Required[str]})
 JsonPatches: _te.TypeAlias = _b.list[JsonPatch]
 class Label(_t.TypedDict):
@@ -4115,6 +4796,10 @@ class LinuxFileLevelBackupSource(_t.TypedDict):
     """Array of paths to folders containing the files that must be excluded from the backup."""
     exclusionMasks: _te.NotRequired[_b.list[str] | None]
     """Array of exclusion masks."""
+    inclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must be protected."""
+    exclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must not be protected."""
 class LinuxGfsMonthlyRetentionSettings(_t.TypedDict):
     keepMonthlyBackupsForMonths: _te.Required[int]
     """Number of months during which restore points must not be modified or deleted."""
@@ -4189,6 +4874,13 @@ class LinuxJobScriptSettings(_t.TypedDict):
     """Path to a pre-freeze script."""
     postThawScript: _te.NotRequired[LinuxJobScript | None]
     """Path to a post-thaw script."""
+class LinuxManagementAgentDeploymentConfiguration(_t.TypedDict):
+    hostname: _te.Required[str]
+    """Host name or IP address of a target computer."""
+    credentials: _te.Required[_b.list[LinuxDiscoveryCredentialsInput]]
+    """Array of credentials used to connect to a target computer over SSH."""
+    masterAgentSettings: _te.Required[MasterAgentDeploymentSettings]
+    """Settings of a Linux management agent that performs the installation."""
 class LinuxMonthlyScheduleSettings(_t.TypedDict):
     monthlyMode: _te.Required[LinuxMonthlyScheduleSettingsMonthlyMode]
     weekDayNumber: _te.NotRequired[_t.Literal["First", "Second", "Third", "Fourth", "Last", "Every"] | None]
@@ -4542,6 +5234,10 @@ class MacBackupSource(_t.TypedDict):
     """Array of paths to folders containing the files that must be excluded from the backup."""
     exclusionMasks: _te.NotRequired[_b.list[str] | None]
     """Array of exclusion masks."""
+    inclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must be protected."""
+    exclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must not be protected."""
     personalFilesAdvancedSettings: _te.NotRequired[MacPersonalFilesBackupAdvancedSettings | None]
     """Advanced settings for personal files included in the backup scope."""
 class MacBackupStorage(_t.TypedDict):
@@ -4685,6 +5381,32 @@ class MachinesNetworkTrustOptions(_t.TypedDict):
     """Type of trusted computer selection."""
     knownHostList: _te.NotRequired[str | None]
     """List of trusted computers required for the `KnownList` type of selection."""
+MalwareDetectionSource: _te.TypeAlias = _t.Literal["Unknown", "Manual", "InternalVeeamDetector", "External", "MarkAsCleanEvent"]
+class MalwareEvent(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a malware detection event."""
+    backupObjectUid: _te.NotRequired[str]
+    """UID assigned to a backup object for which an event was raised."""
+    detectedTime: _te.NotRequired[str]
+    """Date and time when malware was detected."""
+    type: _te.NotRequired[MalwareEventType]
+    malwareState: _te.NotRequired[MalwareState]
+    state: _te.NotRequired[MalwareEventState]
+    source: _te.NotRequired[MalwareDetectionSource]
+    message: _te.NotRequired[str | None]
+    """Message reported by a detector."""
+    backupServerUid: _te.NotRequired[str | None]
+    """UID assigned to a Veeam Backup & Replication server that raised an event."""
+    backupServerName: _te.NotRequired[str | None]
+    """Name of a Veeam Backup & Replication server that raised an event."""
+    virtualMachineUid: _te.NotRequired[str | None]
+    """UID assigned to a protected VM for which an event was raised."""
+    virtualMachineName: _te.NotRequired[str | None]
+    """Name of a protected VM for which an event was raised."""
+    virtualMachineHierarchyRef: _te.NotRequired[str | None]
+    """Reference to a protected VM in the virtual infrastructure hierarchy."""
+MalwareEventState: _te.TypeAlias = _t.Literal["Unknown", "Created", "FalsePositive", "ConfirmedPositive"]
+MalwareEventType: _te.TypeAlias = _t.Literal["Unknown", "DeletedFiles", "RansomwareText", "RansomwareExtensions", "EncryptedData"]
 MalwareState: _te.TypeAlias = _t.Literal["Unknown", "Unverified", "Clean", "Infected", "Suspicious"]
 class ManagementAgent(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
@@ -4729,6 +5451,19 @@ class ManagementAgentCredentials(_t.TypedDict):
     """Username in the `DOMAIN\\username` format."""
     password: _te.Required[str]
     """Password."""
+ManagementAgentDeploymentMode: _te.TypeAlias = _t.Literal["Unknown", "Hosted", "MasterAgent"]
+class ManagementAgentDeploymentTask(_t.TypedDict):
+    deployTaskUid: _te.NotRequired[str]
+    """UID assigned to a deployment task."""
+    managementAgentUid: _te.NotRequired[str]
+    """UID that is assigned to a new management agent after the agent registers in Veeam Service Provider Console."""
+class ManagementAgentServiceAccount(_t.TypedDict):
+    authMode: _te.NotRequired[ManagementAgentServiceAccountAuthMode]
+    userName: _te.NotRequired[str | None]
+    """User name of a service account."""
+    password: _te.NotRequired[str | None]
+    """Password for a service account."""
+ManagementAgentServiceAccountAuthMode: _te.TypeAlias = _t.Literal["Unknown", "LocalSystemAccount", "DomainAccount"]
 ManagementAgentStatus: _te.TypeAlias = _t.Literal["Unknown", "Healthy", "Inaccessible", "Warning", "Updating", "Error", "Restarting", "Installation", "FailedToUpdate", "Applying"]
 class ManagementAgentTask(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
@@ -4745,6 +5480,9 @@ class ManagementAgentTask(_t.TypedDict):
     """End date and time of a management agent task."""
 ManagementAgentTaskStatus: _te.TypeAlias = _t.Literal["Unknown", "Success", "Running", "Scheduled", "Canceled", "Failed"]
 ManagementAgentTaskType: _te.TypeAlias = _t.Literal["Unknown", "BackupAgentDeployment", "BackupAgentRemoval", "BackupAgentUiModeChange", "BackupAgentJobStop", "BackupAgentJobStart", "BackupAgentJobRemoval", "BackupAgentSettingsChange", "BackupAgentJobChange", "BackupAgentActivationStatusChange", "BackupAgentServiceRestart", "BackupAgentCbtDriverDeployment", "BackupAgentCbtDriverRemoval", "BackupRepositoryReconfiguration", "ComputerReboot", "CloudGatewayListUpdate", "DataCollectionJob", "FilesUpload", "FilesDownload", "FailoverPlanExecution", "ManagementAgentUpdate", "ManagementAgentVersionCheck", "ManagementAgentTaskStart", "ManagementAgentMasterRoleRemoval", "ManagementAgentMasterRoleAssignment", "ManagementAgentConnectionAttempt", "ManagementAgentPatchDeployment", "ManagementAgentRemoval", "ManagementAgentConnectionSettingsUpdate", "NewBackupServerIdCreation", "RemoteComputerDiscovery", "TasksQueueCleanUp", "VBRJobActionExecution", "VBRDeployment", "VBRUpgrade", "VBRPatching", "VBRIsoPredownload", "BackupAgentUpgrade", "BackupAgentPatch"]
+class MasterAgentDeploymentSettings(_t.TypedDict):
+    masterAgentUid: _te.Required[str]
+    """UID assigned to a management agent that performs the installation."""
 MeasureCategory: _te.TypeAlias = _t.Literal["Unknown", "None", "Size", "Time", "Units"]
 MeasureUnitType: _te.TypeAlias = _t.Literal["Unknown", "None", "Bytes", "KB", "MB", "GB", "TB", "PB", "Seconds", "Minutes", "Hours", "Days", "Weeks", "Months", "Units"]
 Month: _te.TypeAlias = _t.Literal["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -4832,7 +5570,7 @@ class OAuth2Credential(_t.TypedDict):
     accessTokenExpiration: _te.Required[str]
     """Date and time of the token expiration."""
     refreshToken: _te.Required[str]
-    """Resfresh token."""
+    """Refresh token."""
 class OAuth2Error(_t.TypedDict):
     error: _te.NotRequired[_t.Literal["invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "unsupported_grant_type", "invalid_scope"]]
     """Error type."""
@@ -4858,6 +5596,62 @@ class OAuth2SignInParameters(_t.TypedDict):
     """Address to which the user should be redirected."""
     navigationMode: _te.Required[_t.Literal["redirect"]]
     """Method of navigation to the specified location."""
+class OidcConfiguration(_t.TypedDict):
+    """Configuration of an OpenID Connect identity provider."""
+    issuer: _te.Required[str]
+    """Issuer URL of an OpenID Connect identity provider."""
+    clientId: _te.Required[str]
+    """Client ID assigned to Veeam Service Provider Console on an OpenID Connect identity provider."""
+    clientSecret: _te.NotRequired[str | None]
+    """Client secret assigned to Veeam Service Provider Console on an OpenID Connect identity provider."""
+    scopes: _te.Required[_b.list[str]]
+    """Array of OpenID Connect scopes requested at sign-in."""
+    responseMode: _te.NotRequired[_t.Literal["Unknown", "Query"]]
+    """Mode in which an identity provider returns an authorization response."""
+    tokenEndpointAuthMethod: _te.NotRequired[_t.Literal["Unknown", "Auto", "ClientSecretPost", "ClientSecretBasic", "PrivateKeyJwt"]]
+    """Method that Veeam Service Provider Console uses to authenticate to the token endpoint of an identity provider."""
+    signingCertificate: _te.NotRequired[OidcSigningCertificateConfiguration | None]
+    """Certificate used to sign client assertions for the `PrivateKeyJwt` authentication method."""
+    redirectUri: _te.NotRequired[str | None]
+    """Redirect URI that must be registered on an identity provider."""
+class OidcIdentityProviderSettings(_t.TypedDict):
+    name: _te.NotRequired[str]
+    """Name of an identity provider."""
+    displayName: _te.Required[str]
+    """Display name of an identity provider."""
+    template: _te.NotRequired[IdentityProviderTemplate]
+    type: _te.NotRequired[IdentityProviderType]
+    enabled: _te.NotRequired[bool]
+    """Indicates whether an identity provider is enabled."""
+    configurationCompleted: _te.NotRequired[bool]
+    """Indicates whether the identity provider configuration is completed."""
+    configurationValidationSucceeded: _te.NotRequired[bool]
+    """Indicates whether an identity provider successfully passed validation procedure."""
+    errorMessage: _te.NotRequired[str | None]
+    """Error message."""
+    rulesCount: _te.NotRequired[int]
+    """Number of mapping rules configured for an identity provider."""
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization."""
+    configuration: _te.Required[OidcConfiguration]
+class OidcIdentityProviderSettingsInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of an identity provider."""
+    displayName: _te.Required[str]
+    """Display name of an identity provider."""
+    template: _te.NotRequired[IdentityProviderTemplate]
+    enabled: _te.NotRequired[bool]
+    """Indicates whether an identity provider is enabled."""
+    configurationCompleted: _te.NotRequired[bool]
+    """Indicates whether the identity provider configuration is completed."""
+    configuration: _te.Required[OidcConfiguration]
+class OidcSigningCertificateConfiguration(_t.TypedDict):
+    privateKeyContent: _te.NotRequired[str | None]
+    """PKCS#12 container with a private key and a certificate in the Base64 format."""
+    certificateThumbprint: _te.NotRequired[str | None]
+    """Thumbprint of a stored signing certificate."""
+    publicCertificate: _te.NotRequired[str | None]
+    """DER-encoded public certificate in the Base64 format that must be registered on an identity provider."""
 class OrgContainer(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to an organization."""
@@ -4923,6 +5717,15 @@ class Organization(_t.TypedDict):
     """ID of an organization used in Veeam records."""
     companyId: _te.NotRequired[str | None]
     """ID of an organization used for 3rd party applications."""
+    managementAgentQuota: _te.NotRequired[int | None]
+    """Maximum number of management agents allowed for an organization, including its child organizations."""
+    managementAgentUsage: _te.NotRequired[int]
+    """Current number of management agents of an organization, including its child organizations."""
+class OrganizationAggregatedLicenseUsage(_t.TypedDict):
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization."""
+    counters: _te.NotRequired[_b.list[AggregatedLicenseUsage]]
+    """License usage counters accumulated within the requested time range."""
 class OrganizationCurrentLicenseUsage(_t.TypedDict):
     organizationUid: _te.NotRequired[str]
     """UID assigned to an organization."""
@@ -5008,7 +5811,7 @@ class OrganizationLoginUrlAndSuggestion(_t.TypedDict):
     loginUrl: _te.NotRequired[str | None]
     """Current portal URL of a company."""
     loginUrlIsInherited: _te.NotRequired[bool]
-    """Indicates whether an portal URL is inherited from the manager organization."""
+    """Indicates whether a portal URL is inherited from the manager organization."""
     loginUrlSuggestion: _te.NotRequired[str | None]
     """Suggested portal URL based on the organization alias and the current request URL."""
 class OrganizationUsageOfLicensesWithSameSupportId(_t.TypedDict):
@@ -5050,10 +5853,11 @@ class PluginCharge(_t.TypedDict):
     displayName: _te.NotRequired[str]
     """Name of an external plugin charge rate."""
     categoryId: _te.NotRequired[str]
-    """ID assigned to a external plugin charge rate category."""
+    """ID assigned to an external plugin charge rate category."""
     categoryDisplayName: _te.NotRequired[str]
     """Name of an external plugin charge rate category."""
     measureCategory: _te.NotRequired[MeasureCategory]
+PluginConfigurationState: _te.TypeAlias = _t.Literal["NotStarted", "NotConfigured", "Configured", "ConfiguredWithIssues", "ConfigurationFailed", "Incompatible", "External"]
 PluginFeature: _te.TypeAlias = _t.Literal["RestApiKey", "Agent", "HealthMonitoring", "ReadinessCheck", "DataPurge", "LogsDownload", "LeasedDatabase"]
 class PluginInfo(_t.TypedDict):
     pluginId: _te.NotRequired[str]
@@ -5072,12 +5876,25 @@ class PluginInfo(_t.TypedDict):
     """Indicates whether a plugin is enabled."""
     hasApiKey: _te.NotRequired[bool]
     """Indicates whether API key is assigned to a plugin."""
+    agentTrafficMaxMBps: _te.NotRequired[int | None]
+    """Limit of total traffic between the plugin and all management agents, in MB/s."""
+    agentTargetsLocked: _te.NotRequired[bool]
+    """Indicates whether the plugin is forbidden to change the list of management agents to which its agent part is deployed."""
+    sdkVersion: _te.NotRequired[str | None]
+    """Version of the Veeam Service Provider Console plugin SDK with which a plugin is built."""
     supportedFeatures: _te.NotRequired[_b.list[PluginFeature]]
     """Array of supported plugin features."""
     agentPermissionRules: _te.NotRequired[_b.dict[str, _t.Any]]
     """Plugin access rules configured for management agents."""
     organizationPermissionRules: _te.NotRequired[_b.dict[str, _t.Any]]
     """Plugin access rules configured for organizations."""
+    configurationState: _te.NotRequired[PluginConfigurationState]
+    """State of a plugin."""
+    stateMessage: _te.NotRequired[str | None]
+    """Summary of the configuration state a plugin reports about itself."""
+    stateIssues: _te.NotRequired[_b.list[PluginStateIssue]]
+    """Array of problems a plugin reports about itself."""
+PluginIssueSeverity: _te.TypeAlias = _t.Literal["Info", "Warning", "Error"]
 class PluginLoginDataLanguageModel(_t.TypedDict):
     nativeName: _te.NotRequired[str]
     prefix: _te.NotRequired[str]
@@ -5087,6 +5904,15 @@ class PluginPermissionRule(_t.TypedDict):
     """ID assigned to an organization or management agent."""
     allowed: _te.NotRequired[bool]
     """Indicates whether an organization or management agent is allowed to access a plugin."""
+class PluginStateIssue(_t.TypedDict):
+    severity: _te.NotRequired[PluginIssueSeverity]
+    """Severity of a problem a plugin reports."""
+    code: _te.NotRequired[str]
+    """Stable identifier of the kind of problem, assigned by a plugin."""
+    message: _te.NotRequired[str]
+    """Description of a problem."""
+    detectedAtUtc: _te.NotRequired[str | None]
+    """Date and time when a plugin first detected a problem."""
 class PluginUserLoginData(_t.TypedDict):
     logged: _te.NotRequired[bool]
     """Indicates whether user account is logged in."""
@@ -5135,15 +5961,15 @@ class PolicySettings(_t.TypedDict):
     """Indicates whether the remote PowerShell console is enabled."""
     powerShellSessionsEnabledByManager: _te.NotRequired[bool]
     """Indicates whether the remote PowerShell console is enabled by parent organizations."""
-    redirectingToVbrWizardEnabled: _te.Required[bool]
+    redirectingToVbrWizardEnabled: _te.NotRequired[bool]
     """Indicates whether Veeam Backup & Replication proxying is enabled."""
     redirectingToVbrWizardEnabledByManager: _te.NotRequired[bool]
     """Indicates whether Veeam Backup & Replication wizard proxying is enabled by parent organizations."""
-    redirectingToVbrWebUIEnabled: _te.Required[bool]
+    redirectingToVbrWebUIEnabled: _te.NotRequired[bool]
     """Indicates whether Veeam Backup & Replication Web UI proxying is enabled."""
     redirectingToVbrWebUIEnabledByManager: _te.NotRequired[bool]
     """Indicates whether Veeam Backup & Replication Web UI proxying is enabled by parent organizations."""
-    webhooksEnabled: _te.Required[bool]
+    webhooksEnabled: _te.NotRequired[bool]
     """Indicates whether webhooks are enabled for this organization."""
     webhooksEnabledByManager: _te.NotRequired[bool]
     """Indicates whether webhooks are enabled by parent organizations."""
@@ -5264,7 +6090,7 @@ class ProtectedCloudFileShareBackup(_t.TypedDict):
     name: _te.NotRequired[str]
     """Name of a file share."""
     snapshotsCount: _te.NotRequired[int]
-    """Number of file share snaphots."""
+    """Number of file share snapshots."""
     replicaSnapshotsCount: _te.NotRequired[int]
     """Number of file share replica snapshots."""
     latestSnapshotDate: _te.NotRequired[str | None]
@@ -5429,6 +6255,8 @@ class ProtectedComputerManagedByBackupServerRestorePoint(_t.TypedDict):
     fileCreationTime: _te.NotRequired[str | None]
     """Date and time when a restore point was created."""
     malwareState: _te.NotRequired[MalwareState]
+    targetLocationTier: _te.NotRequired[SobrRepositoryTier]
+    """Tier of a scale-out backup repository that stores the restore point."""
 class ProtectedComputerManagedByConsole(_t.TypedDict):
     backupAgentUid: _te.NotRequired[str]
     """UID assigned to a backup agent installed on a computer."""
@@ -5480,6 +6308,40 @@ class ProtectedComputerManagedByConsoleRestorePoint(_t.TypedDict):
     """Size of the protected data, in bytes."""
     creationDate: _te.NotRequired[str | None]
     """Date of the restore point creation."""
+class ProtectedComputersReportParameters(_t.TypedDict):
+    rpo: _te.Required[ReportRpoInterval]
+    """RPO interval."""
+    operationModeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Server", "Workstation"]] | None]
+    """Array of Veeam backup agent operation modes included in the report."""
+    managementTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "ManagedByConsole", "ManagedByBackupServer"]] | None]
+    """Array of Veeam backup agent management types included in the report."""
+    guestOsFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Windows", "Linux", "MacOs"]] | None]
+    """Array of guest OS families included in the report."""
+    excludeMask: _te.NotRequired[str | None]
+    """Comma-separated list of computer names excluded from a report."""
+    groupBy: _te.NotRequired[_t.Literal["Unknown", "BackupAgent", "BackupPolicy"] | None]
+    """Grouping of report details."""
+class ProtectedDatabasesReportParameters(_t.TypedDict):
+    rpo: _te.Required[ReportRpoInterval]
+    """RPO interval."""
+    platformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Aws", "Azure", "Google"]] | None]
+    """Array of public cloud platforms included in the report."""
+    jobTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Backup", "Archive", "Snapshot", "RemoteSnapshot"]] | None]
+    """Array of job types included in the report."""
+    groupBy: _te.NotRequired[_t.Literal["Unknown", "Policy", "BackupServer", "PlatformType"] | None]
+    """Grouping of report details."""
+class ProtectedFilesReportParameters(_t.TypedDict):
+    rpo: _te.Required[ReportRpoInterval]
+    """RPO interval."""
+    platformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "OnPremises", "PublicCloud", "ObjectStorage"]] | None]
+    """Array of platforms included in the report."""
+    backupTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Backup", "Archive", "Snapshot"]] | None]
+    """Array of backup types included in a report."""
+    processedPercent: _te.NotRequired[float | None]
+    """Minimum percentage of source data that must be processed within the RPO interval for a workload to be compliant."""
+class ProtectedNetworksReportParameters(_t.TypedDict):
+    platformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Aws", "Azure"]] | None]
+    """Array of public cloud platforms included in the report."""
 class ProtectedObjectStorage(_t.TypedDict):
     objectStorageUid: _te.NotRequired[str]
     """UID assigned to an object storage."""
@@ -5546,7 +6408,7 @@ class ProtectedObjectStorageRestorePoint(_t.TypedDict):
     size: _te.NotRequired[int | None]
     """Size of a restore point."""
     isArchive: _te.NotRequired[bool]
-    """Indicates whether an restore point is stored in an archive repository."""
+    """Indicates whether a restore point is stored in an archive repository."""
 class ProtectedObjectStorageSource(_t.TypedDict):
     path: _te.NotRequired[str]
     """Path to a location of protected data."""
@@ -5616,7 +6478,7 @@ class ProtectedOnPremisesFileShareRestorePoint(_t.TypedDict):
     size: _te.NotRequired[int | None]
     """Size of a restore point."""
     isArchive: _te.NotRequired[bool]
-    """Indicates whether an restore point is stored in an archive repository."""
+    """Indicates whether a restore point is stored in an archive repository."""
 class ProtectedOnPremisesFileShareSource(_t.TypedDict):
     path: _te.NotRequired[str]
     """Path to a location of protected data."""
@@ -5624,6 +6486,15 @@ class ProtectedOnPremisesFileShareSource(_t.TypedDict):
     """Names and name masks of files that must be included into a backup scope."""
     exclusionMasks: _te.NotRequired[_b.list[str]]
     """Names and name masks of files that must be excluded from a backup scope."""
+class ProtectedVboObjectsSlaReportParameters(_t.TypedDict):
+    slaPeriod: _te.Required[ReportSlaPeriod]
+    """Reporting period for SLA compliance calculation."""
+    slaTargetPercent: _te.Required[float | None]
+    """Target SLA compliance level, in percent."""
+    objectTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "User", "Group", "Site", "Team"]] | None]
+    """Array of Microsoft 365 object types included in the report."""
+    excludeMask: _te.NotRequired[str | None]
+    """Comma-separated list of Microsoft 365 object names excluded from a report."""
 class ProtectedVirtualMachine(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a protected VM."""
@@ -5698,7 +6569,7 @@ class ProtectedVirtualMachineBackupRestorePoint(_t.TypedDict):
     """UID assigned to a Veeam Backup & Replication server."""
     filePath: _te.NotRequired[str]
     """Path to a backup file location."""
-    gfsType: _te.NotRequired[_b.list[_t.Literal["Weekly,", "Monthly,", "Quarterly,", "Yearly"]]]
+    gfsType: _te.NotRequired[_b.list[_t.Literal["Weekly", "Monthly", "Quarterly", "Yearly"]]]
     """Array of enabled GFS retention types."""
     jobUid: _te.NotRequired[str | None]
     """UID assigned to a backup job."""
@@ -5726,6 +6597,56 @@ class ProtectedVirtualMachineBackupRestorePoint(_t.TypedDict):
     immutableTill: _te.NotRequired[str | None]
     """Date and time when the latest immutable restore point was created."""
     tier: _te.NotRequired[SobrRepositoryTier]
+    virtualMachineName: _te.NotRequired[str | None]
+    """Name of a protected VM."""
+    backupName: _te.NotRequired[str | None]
+    """Name of a backup that contains the restore point."""
+    backupType: _te.NotRequired[_t.Literal["Unknown", "Backup", "Replication", "BackupCopy", "BackupToTape", "Orphaned"]]
+    """Type of the job that created the backup that contains the restore point."""
+    originalBackupUid: _te.NotRequired[str | None]
+    """UID assigned to a backup from which this backup was copied."""
+    removalDate: _te.NotRequired[str | None]
+    """Estimated date and time when retention will remove the restore point."""
+    malwareStatusSource: _te.NotRequired[MalwareDetectionSource]
+class ProtectedVirtualMachineCdpReplica(_t.TypedDict):
+    backupObjectUid: _te.NotRequired[str]
+    """UID assigned to a source VM."""
+    virtualMachineName: _te.NotRequired[str | None]
+    """Name of a source VM."""
+    virtualMachineHierarchyRef: _te.NotRequired[str | None]
+    """Reference ID of a source VM."""
+    backupServerUid: _te.NotRequired[str | None]
+    """UID assigned to a Veeam Backup & Replication server."""
+    backupServerName: _te.NotRequired[str | None]
+    """Name of a Veeam Backup & Replication server."""
+    jobUid: _te.NotRequired[str | None]
+    """UID assigned to a CDP replication job."""
+    jobName: _te.NotRequired[str | None]
+    """Name of a CDP replication job."""
+    backupUid: _te.NotRequired[str | None]
+    """UID assigned to a replica chain."""
+    replicaName: _te.NotRequired[str | None]
+    """Name of a VM replica."""
+    replicaReference: _te.NotRequired[str | None]
+    """Reference ID of a VM replica in the virtual infrastructure hierarchy of a target host."""
+    originalName: _te.NotRequired[str | None]
+    """Name of a source VM at the time when a VM replica was created."""
+    hostUid: _te.NotRequired[str | None]
+    """UID assigned to a host on which a VM replica resides."""
+    originalLocation: _te.NotRequired[str | None]
+    """Location of a source VM at the time when a VM replica was created."""
+    replicaLocation: _te.NotRequired[str | None]
+    """Location of a VM replica."""
+    targetName: _te.NotRequired[str | None]
+    """Name of a target to which a VM replica is written."""
+    isApplicationConsistent: _te.NotRequired[bool | None]
+    """Indicates whether the latest state of a VM replica is application-consistent."""
+    replicaCreationTime: _te.NotRequired[str | None]
+    """Date and time when a VM replica was created."""
+    restorePoints: _te.NotRequired[int | None]
+    """Number of restore points."""
+    latestRestorePointDate: _te.NotRequired[str | None]
+    """Date and time of the latest restore point creation."""
 class ProtectedVirtualMachineReplicaRestorePoint(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a restore point."""
@@ -5739,6 +6660,26 @@ class ProtectedVirtualMachineReplicaRestorePoint(_t.TypedDict):
     """UID assigned to a hardware plan."""
     creationDate: _te.NotRequired[str | None]
     """Date and time when a restore point was created."""
+class ProtectedVmsCdpReportParameters(_t.TypedDict):
+    slaPeriod: _te.Required[ReportSlaPeriod]
+    """Reporting period for SLA compliance calculation."""
+    slaTargetPercent: _te.Required[float | None]
+    """Target SLA compliance level, in percent."""
+    excludeMask: _te.NotRequired[str | None]
+    """Comma-separated list of VM names excluded from a report."""
+    groupBy: _te.NotRequired[_t.Literal["Unknown", "NoGrouping", "CdpPolicy", "OriginalLocation"] | None]
+    """Grouping of report details."""
+class ProtectedVmsReportParameters(_t.TypedDict):
+    rpo: _te.Required[ReportRpoInterval]
+    """RPO interval."""
+    platformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "VirtualInfrastructure", "PublicCloud"]] | None]
+    """Array of platform categories included in the report."""
+    virtualPlatformFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "VSphere", "HyperV", "NutanixAhv", "OVirtKvm", "ProxmoxVe", "ScaleComputing", "HpeMorpheusVmEssentials", "XCP_ng", "SangforAsv", "KubeVirt", "Platform9", "VergeOs", "OpenNebula", "Virtuozzo", "RedHatOpenStack"]] | None]
+    """Array of virtualization platforms included in a report."""
+    jobTypeFilter: _te.NotRequired[_b.list[_t.Literal["Unknown", "Backup", "Replication", "Archive", "Snapshot", "RemoteSnapshot"]] | None]
+    """Array of job types included in the report."""
+    excludeMask: _te.NotRequired[str | None]
+    """Comma-separated list of VM names excluded from a report."""
 class Provider(_t.TypedDict):
     instanceUid: _te.Required[str]
     """UID assigned to a service provider."""
@@ -6258,7 +7199,7 @@ class PublicCloudGrantPermissionsForMigrationInput(_t.TypedDict):
     """AWS access secret key."""
 class PublicCloudGuestOsCredentials(_t.TypedDict):
     guestOsCredentialsUid: _te.NotRequired[str]
-    """UID assgined to guest OS credentials record."""
+    """UID assigned to guest OS credentials record."""
     role: _te.NotRequired[_t.Literal["serviceProviderAdministrator", "companyAdministrator"]]
     username: _te.NotRequired[str]
     """User name."""
@@ -6391,7 +7332,7 @@ class PublicCloudSqlAccount(_t.TypedDict):
     """Password."""
     description: _te.NotRequired[str | None]
     """Description of a public cloud SQL account."""
-    status: _te.NotRequired[_t.Literal["Unknown", "Available", "Removing"]]
+    status: _te.NotRequired[_t.Literal["Unknown", "Available", "Removing", "Creating", "Updating"]]
     """Status of a public cloud SQL account."""
     applianceUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup for Public Clouds appliance."""
@@ -6481,7 +7422,7 @@ class PulseLicense(_t.TypedDict):
     type: _te.Required[_t.Literal["Unknown", "Rental", "Internal", "REMOVED_1"]]
     """Type of a VCSP Pulse license."""
     assignStatus: _te.Required[_t.Literal["Unknown", "Assigned", "Assigning", "FailedToAssign", "Revoking", "FailedToRevoke", "NotAssigned", "Editing", "FailedToEdit"]]
-    """Status of VCSP Pulse license assignement."""
+    """Status of VCSP Pulse license assignment."""
     usageType: _te.Required[_t.Literal["Unknown", "SingleCustomerUse", "MultiCustomerUse", "InternalUse"]]
     """Type of VCSP Pulse license usage."""
     contractId: _te.Required[str | None]
@@ -6489,7 +7430,7 @@ class PulseLicense(_t.TypedDict):
     createdBy: _te.NotRequired[str | None]
     """Name of an organization that created VCSP Pulse license."""
     productId: _te.Required[str]
-    """ID asigned to a Veeam product that requires a license."""
+    """ID assigned to a Veeam product that requires a license."""
     description: _te.NotRequired[str | None]
     """Description of a VCSP Pulse license."""
     expirationDate: _te.NotRequired[str | None]
@@ -6517,7 +7458,7 @@ class PulseLicenseContract(_t.TypedDict):
     """Indicates whether rental agreement contract must be automatically updated."""
 class PulseLicenseInput(_t.TypedDict):
     productId: _te.Required[str]
-    """ID asigned to a Veeam product that requires a license."""
+    """ID assigned to a Veeam product that requires a license."""
     contractId: _te.Required[str]
     """ID assigned to a rental agreement contract."""
     description: _te.NotRequired[str | None]
@@ -6543,7 +7484,7 @@ class PulseLicenseProduct(_t.TypedDict):
     """Array of Veeam product workloads included in the VCSP Pulse license."""
 class PulseLicenseProductWorkload(_t.TypedDict):
     workloadId: _te.NotRequired[str]
-    """ID addigned to a workload."""
+    """ID assigned to a workload."""
     name: _te.NotRequired[str]
     """Name of a workload."""
     multiplier: _te.NotRequired[float]
@@ -6567,10 +7508,20 @@ class PulseTenant(_t.TypedDict):
     """UID assigned to a VCSP Pulse tenant."""
     mappingStatus: _te.NotRequired[_t.Literal["Unknown", "NotMapped", "Mapped", "MappingInProggress", "FailedToMap"]]
     """Mapping status of a VCSP Pulse tenant."""
+    protectionStatus: _te.NotRequired[_t.Literal["Unknown", "PendingVerification", "Verified", "Protected", "CannotVerify", "NeedsAttention"]]
+    """Protection status of a VCSP Pulse tenant."""
     mappingStatusMessage: _te.NotRequired[str]
     """Message for mapping status of a VCSP Pulse tenant."""
     name: _te.NotRequired[str]
     """Name of a VCSP Pulse tenant."""
+    country: _te.NotRequired[str | None]
+    """Country of a VCSP Pulse tenant."""
+    city: _te.NotRequired[str | None]
+    """City of a VCSP Pulse tenant."""
+    zipCode: _te.NotRequired[str | None]
+    """Postal code of a VCSP Pulse tenant."""
+    addressLine: _te.NotRequired[str | None]
+    """Address line of a VCSP Pulse tenant."""
     mappedMasterOrganizationUid: _te.NotRequired[str | None]
     """UID assigned to a master organization mapped to a VCSP Pulse tenant."""
     mergedOrganizationUids: _te.NotRequired[_b.list[str]]
@@ -6580,16 +7531,22 @@ class PulseTenantVdcUsage(_t.TypedDict):
     """UID assigned to a VCSP Pulse tenant."""
     workloads: _te.NotRequired[_b.list[PulseVdcWorkload]]
     """VDC usage by each workload."""
+    _embedded: _te.NotRequired[EmbeddedForPulseTenantChildren]
 class PulseVdcMonthlyUsagePeriod(_t.TypedDict):
     month: _te.NotRequired[str]
     """Reporting month in the `yyyy-MM` format."""
     tenants: _te.NotRequired[_b.list[PulseTenantVdcUsage]]
     """VDC usage by each VCSP Pulse tenant."""
+PulseVdcMonthlyUsagePeriodExpand: _te.TypeAlias = _t.Literal["PulseTenant"]
 class PulseVdcWorkload(_t.TypedDict):
     productCode: _te.NotRequired[str]
     """Identifier of a Veeam product."""
     productName: _te.NotRequired[str]
-    """Name of a Veeam product."""
+    """Name of a Veeam product as displayed in Veeam Service Provider Console."""
+    group: _te.NotRequired[_t.Literal["Unknown", "Bundles", "Microsoft365", "MicrosoftEntraId", "MicrosoftAzure", "Vault", "Salesforce", "DataAICommandPlatform"]]
+    """Group of a Veeam product."""
+    edition: _te.NotRequired[_t.Literal["Unknown", "None", "Express", "Foundation", "Advanced", "AdvancedPlus", "Premium", "PremiumPlus", "Archive"]]
+    """Edition of a Veeam product."""
     unitType: _te.NotRequired[str]
     """Type of a billing unit."""
     usedUnits: _te.NotRequired[float]
@@ -6598,21 +7555,163 @@ class PulseVdcWorkload(_t.TypedDict):
     """Total number of billing units."""
     weight: _te.NotRequired[float]
     """Price of a billing unit in points."""
-    usedPoints: _te.NotRequired[float]
-    """Number of consumed license points."""
+    totalPoints: _te.NotRequired[float]
+    """Total number of license points."""
     minCommitQty: _te.NotRequired[float]
     """Minimum committed quantity."""
     minCommitEnforcement: _te.NotRequired[float]
     """Enforced minimum committed quantity."""
     location: _te.NotRequired[str]
     """Usage location."""
+    usedPoints: _te.NotRequired[float]
+    """Number of consumed license points."""
 class RemoteAgentLinuxSaveParams(_t.TypedDict):
     clusteredAgentUid: _te.NotRequired[str | None]
     """UID assigned to a clustered agent registration in case a management agent runs on a secondary node of a High Availability cluster."""
     managementAgentUid: _te.Required[str]
     """UID assigned to a management agent that is already installed on the primary node of the High Availability cluster."""
-    description: _te.Required[str | None]
+    connectionCredential: _te.Required[VeeamUpdaterConnectionCredential]
+    description: _te.NotRequired[str | None]
     """Description of a deployment."""
+class ReportCompanyScope(_t.TypedDict):
+    companyUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to companies included in a report."""
+    allCompaniesIncludingNewlyAdded: _te.NotRequired[bool]
+    """Indicates whether all available companies are included in the report, including companies added after the report configuration was created."""
+    includeResellerManagedCompanies: _te.NotRequired[bool]
+    """Indicates whether companies managed by resellers are included in a report."""
+class ReportConfiguration(_t.TypedDict):
+    id: _te.NotRequired[int]
+    """ID assigned to a report configuration."""
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization that owns a report configuration."""
+    name: _te.Required[str]
+    """Name of a report configuration."""
+    description: _te.NotRequired[str | None]
+    """Description of a report configuration."""
+    type: _te.Required[ReportType]
+    """Report type."""
+    aggregationMode: _te.Required[_t.Literal["Unknown", "Summary", "Individual"]]
+    """Report aggregation mode."""
+    accessMode: _te.NotRequired[_t.Literal["Unknown", "Public", "Private"]]
+    """Report access mode."""
+    companies: _te.NotRequired[ReportCompanyScope | None]
+    """Scope of companies included in a report."""
+    locationUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to locations of the company specified in the `companies` property."""
+    includeCompaniesDetails: _te.NotRequired[bool]
+    """Indicates whether detailed information on each company is included in a report."""
+    protectedComputersParameters: _te.NotRequired[ProtectedComputersReportParameters | None]
+    """Parameters of a report with the `ProtectedComputers` type."""
+    protectedVmsParameters: _te.NotRequired[ProtectedVmsReportParameters | None]
+    """Parameters of a report with the `ProtectedVms` type."""
+    protectedFilesParameters: _te.NotRequired[ProtectedFilesReportParameters | None]
+    """Parameters of a report with the `ProtectedFiles` type."""
+    protectedVmsCdpParameters: _te.NotRequired[ProtectedVmsCdpReportParameters | None]
+    """Parameters of a report with the `ProtectedVmsCdp` type."""
+    protectedDatabasesParameters: _te.NotRequired[ProtectedDatabasesReportParameters | None]
+    """Parameters of a report with the `ProtectedDatabases` type."""
+    protectedVboObjectsSlaParameters: _te.NotRequired[ProtectedVboObjectsSlaReportParameters | None]
+    """Parameters of a report with the `ProtectedVboObjectsSla` type."""
+    protectedNetworksParameters: _te.NotRequired[ProtectedNetworksReportParameters | None]
+    """Parameters of a report with the `ProtectedNetworks` type."""
+    jobStatusParameters: _te.NotRequired[JobStatusReportParameters | None]
+    """Parameters of a report with the `JobStatus` type."""
+    schedule: _te.NotRequired[ReportScheduleSettings | None]
+    """Report generation schedule."""
+    notifications: _te.NotRequired[ReportNotificationSettings | None]
+    """Report notification settings."""
+    generationState: _te.NotRequired[_t.Literal["Unknown", "Ready", "Processing", "Failed", "Succeeded", "Canceled"]]
+    """State of the latest report generation."""
+    lastGenerationDate: _te.NotRequired[str | None]
+    """Date and time when a report was last generated from this configuration."""
+    nextGenerationDate: _te.NotRequired[str | None]
+    """Date and time when the next scheduled report generation will start."""
+    lastGenerationError: _te.NotRequired[str | None]
+    """Message of an error that occurred during the latest report generation."""
+class ReportConfigurationInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of a report configuration."""
+    description: _te.NotRequired[str | None]
+    """Description of a report configuration."""
+    type: _te.Required[ReportType]
+    aggregationMode: _te.Required[_t.Literal["Unknown", "Summary", "Individual"]]
+    """Report aggregation mode."""
+    accessMode: _te.NotRequired[_t.Literal["Unknown", "Public", "Private"]]
+    """Report access mode."""
+    companies: _te.NotRequired[ReportCompanyScope | None]
+    """Scope of companies included in a report."""
+    locationUids: _te.NotRequired[_b.list[str] | None]
+    """Array of UIDs assigned to locations of the company specified in the `companies` property."""
+    includeCompaniesDetails: _te.NotRequired[bool]
+    """Indicates whether detailed information on each company is included in a report."""
+    protectedComputersParameters: _te.NotRequired[ProtectedComputersReportParameters | None]
+    """Parameters of a report with the `ProtectedComputers` type."""
+    protectedVmsParameters: _te.NotRequired[ProtectedVmsReportParameters | None]
+    """Parameters of a report with the `ProtectedVms` type."""
+    protectedFilesParameters: _te.NotRequired[ProtectedFilesReportParameters | None]
+    """Parameters of a report with the `ProtectedFiles` type."""
+    protectedVmsCdpParameters: _te.NotRequired[ProtectedVmsCdpReportParameters | None]
+    """Parameters of a report with the `ProtectedVmsCdp` type."""
+    protectedDatabasesParameters: _te.NotRequired[ProtectedDatabasesReportParameters | None]
+    """Parameters of a report with the `ProtectedDatabases` type."""
+    protectedVboObjectsSlaParameters: _te.NotRequired[ProtectedVboObjectsSlaReportParameters | None]
+    """Parameters of a report with the `ProtectedVboObjectsSla` type."""
+    protectedNetworksParameters: _te.NotRequired[ProtectedNetworksReportParameters | None]
+    """Parameters of a report with the `ProtectedNetworks` type."""
+    jobStatusParameters: _te.NotRequired[JobStatusReportParameters | None]
+    """Parameters of a report with the `JobStatus` type."""
+    schedule: _te.NotRequired[ReportScheduleSettings | None]
+    """Report generation schedule."""
+    notifications: _te.NotRequired[ReportNotificationSettings | None]
+    """Report notification settings."""
+class ReportDailyScheduleSettings(_t.TypedDict):
+    time: _te.Required[str]
+    """Time of day when report generation starts."""
+    kind: _te.NotRequired[_t.Literal["Everyday", "WeekDays", "SelectedDays"]]
+    """Type of a daily schedule."""
+    days: _te.NotRequired[_b.list[DaysOfWeekNullable] | None]
+    """Array of days of the week on which report generation starts."""
+class ReportMonthlyScheduleSettings(_t.TypedDict):
+    time: _te.Required[str]
+    """Time of day when report generation starts."""
+    dayNumberInMonth: _te.Required[_t.Literal["First", "Second", "Third", "Fourth", "Last", "OnDay"]]
+    """Ordinal number of the week on which report generation starts."""
+    dayOfWeek: _te.NotRequired[DaysOfWeekNullable]
+    dayOfMonth: _te.NotRequired[int | None]
+    """Numerical value of the day of the month on which report generation starts."""
+    months: _te.NotRequired[_b.list[Month] | None]
+    """Array of months in which report generation starts."""
+class ReportNotificationSettings(_t.TypedDict):
+    recipientRoles: _te.NotRequired[_b.list[ReportRecipientRole] | None]
+    """Array of roles whose users receive a generated report by email."""
+    recipientEmails: _te.NotRequired[_b.list[str] | None]
+    """Array of email addresses of additional recipients."""
+ReportRecipientRole: _te.TypeAlias = _t.Literal["Unknown", "PortalAdministrators", "PortalOperators", "PortalReadonlyOperators", "CompanyOwner", "CompanyAdministrators", "LocationAdministrators", "Subtenants", "ResellerOwner", "ResellerAdministrators", "ResellerOperators", "ResellerUsers", "CompanyContactEmail", "ResellerContactEmail"]
+class ReportRpoInterval(_t.TypedDict):
+    value: _te.Required[int]
+    """Number of time units in the RPO interval."""
+    unit: _te.Required[_t.Literal["Unknown", "Hours", "Days", "Weeks", "Months"]]
+    """Time unit of the RPO interval."""
+class ReportScheduleSettings(_t.TypedDict):
+    scheduleType: _te.NotRequired[_t.Literal["Unknown", "NotScheduled", "Daily", "Monthly"]]
+    """Type of a report generation schedule."""
+    daily: _te.NotRequired[ReportDailyScheduleSettings | None]
+    """Daily schedule settings."""
+    monthly: _te.NotRequired[ReportMonthlyScheduleSettings | None]
+    """Monthly schedule settings."""
+    timeZoneId: _te.NotRequired[str | None]
+    """ID assigned to a time zone in which the schedule is evaluated."""
+class ReportSlaPeriod(_t.TypedDict):
+    periodType: _te.Required[_t.Literal["Unknown", "Day", "Week", "Month", "Quarter", "Custom"]]
+    """Type of a reporting period."""
+    fromDate: _te.NotRequired[str | None]
+    """Start date and time of a reporting period."""
+    toDate: _te.NotRequired[str | None]
+    """End date and time of a reporting period."""
+    timeZoneId: _te.NotRequired[str | None]
+    """ID assigned to a time zone in which the reporting period is evaluated."""
+ReportType: _te.TypeAlias = _t.Literal["Unknown", "ProtectedComputers", "ProtectedVms", "ProtectedFiles", "ProtectedVmsCdp", "ProtectedDatabases", "ProtectedVboObjectsSla", "ProtectedNetworks", "JobStatus"]
 class Reseller(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a reseller."""
@@ -6745,7 +7844,7 @@ class ResellerRemoteServices(_t.TypedDict):
     backupServersManagementEnabled: _te.NotRequired[bool]
     """Indicates whether a reseller is allowed to manage remote Veaam Backup & Replication servers."""
     vbPublicCloudManagementEnabled: _te.NotRequired[bool]
-    """Indicates whether a reseller is alowed to manage remote public cloud appliances."""
+    """Indicates whether a reseller is allowed to manage remote public cloud appliances."""
 class ResellerServices(_t.TypedDict):
     hostedServices: _te.NotRequired[ResellerHostedServices]
     """Remote services that a reseller can provide to managed companies."""
@@ -6932,7 +8031,7 @@ class ResellerVbrResource(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a Veeam Backup & Replication server resource."""
     vbrServerUid: _te.Required[str]
-    """UID assigned to a Veeam Backup & Replication server server."""
+    """UID assigned to a Veeam Backup & Replication server."""
     friendlyName: _te.Required[str]
     """Friendly name of a Veeam Backup & Replication server resource."""
     resellerUid: _te.Required[str]
@@ -6966,29 +8065,29 @@ class RsaKeyPair(_t.TypedDict):
 class Saml2CompatibilityConfiguration(_t.TypedDict):
     """Configuration for processing of identity provider with non-standard behavior."""
     ignoreMissingInResponseTo: _te.NotRequired[bool]
-    """Indicates whether SAML2 must ignore the lack of the `InResponseTo` attribute in identity provider responses."""
+    """Indicates whether Veeam Service Provider Console must ignore the lack of the `InResponseTo` attribute in identity provider responses."""
     ignoreAuthenticationContextInResponse: _te.NotRequired[bool | None]
-    """Indicates whether SAML2 must ignore the `<AuthnContext>` element in identity provider responses."""
+    """Indicates whether Veeam Service Provider Console must ignore the `<AuthnContext>` element in identity provider responses."""
     unpackEntitiesDescriptorInIdentityProviderMetadata: _te.NotRequired[bool | None]
-    """Indicates whether SAML2 must automatically use the `EntityDescriptor` value in case it is the only such value in the `EntitiesDescriptor` element of the identity provider metadata."""
+    """Indicates whether Veeam Service Provider Console must automatically use the `EntityDescriptor` value in case it is the only such value in the `EntitiesDescriptor` element of the identity provider metadata."""
 class Saml2Configuration(_t.TypedDict):
-    """Represents the `<sustainsys.saml2>` element of SAML2 configuration."""
+    """Represents the `<sustainsys.saml2>` element of the Sustainsys.Saml2 library configuration."""
     entityId: _te.Required[str]
     """Name that will be used for service provider when sending messages."""
     returnUrl: _te.Required[str]
     """URL to which users are redirected once the authentication is complete."""
     modulePath: _te.NotRequired[str]
-    """Base path of the SAML2 endpoints."""
+    """Base path of the SAML 2.0 endpoints."""
     authenticateRequestSigningBehavior: _te.NotRequired[_t.Literal["Never", "Always", "IfIdpWantAuthnRequestsSigned"]]
     """Type of AuthnRequest signing behavior."""
     outboundSigningAlgorithm: _te.Required[_t.Literal["RsaSha1", "RsaSha256", "RsaSha384", "RsaSha512"]]
-    """Default signing algorithm for messages that SAML2 generates."""
+    """Default signing algorithm for messages that Veeam Service Provider Console generates."""
     minIncomingSigningAlgorithm: _te.Required[_t.Literal["RsaSha1", "RsaSha256", "RsaSha384", "RsaSha512"]]
     """Minimum strength of a signing algorithm for incoming messages."""
     validateCertificates: _te.NotRequired[bool | None]
     """Indicates whether the certificate validation is enabled."""
     publicOrigin: _te.NotRequired[str | None]
-    """Base URL of the SAML2 endpoints for external addresses."""
+    """Base URL of the SAML 2.0 endpoints for external addresses."""
     requestedAuthnContext: _te.NotRequired[Saml2RequestedAuthnContextConfiguration]
     metadata: _te.Required[Saml2MetadataConfiguration]
     identityProviders: _te.Required[_b.list[Saml2IdentityProviderConfiguration]]
@@ -7028,6 +8127,38 @@ class Saml2IdentityProviderConfiguration(_t.TypedDict):
     """Overrides the default signing algorithm for messages sent to an identity provider."""
     metadataLocation: _te.NotRequired[str | None]
     """URL or path to a file containing identity provider metadata that is used instead of `entityId` value."""
+class Saml2IdentityProviderSettings(_t.TypedDict):
+    name: _te.NotRequired[str]
+    """Name of an identity provider."""
+    displayName: _te.Required[str]
+    """Display name of an identity provider."""
+    template: _te.NotRequired[IdentityProviderTemplate]
+    type: _te.NotRequired[IdentityProviderType]
+    configurationValidationSucceeded: _te.NotRequired[bool]
+    """Indicates whether an identity provider successfully passed validation procedure."""
+    errorMessage: _te.NotRequired[str | None]
+    """Error message."""
+    configuration: _te.Required[Saml2Configuration]
+    rulesCount: _te.NotRequired[int]
+    """Number of mapping rules configured for a service provider."""
+    configurationCompleted: _te.NotRequired[bool]
+    """Indicates whether the identity provider configuration is completed."""
+    enabled: _te.NotRequired[bool]
+    """Indicates whether an identity provider is enabled."""
+    organizationUid: _te.NotRequired[str]
+    """UID assigned to an organization."""
+class Saml2IdentityProviderSettingsInput(_t.TypedDict):
+    name: _te.Required[str]
+    """Name of an identity provider."""
+    displayName: _te.Required[str]
+    """Display name of an identity provider."""
+    template: _te.NotRequired[IdentityProviderTemplate]
+    type: _te.NotRequired[IdentityProviderType]
+    configuration: _te.Required[Saml2Configuration]
+    configurationCompleted: _te.NotRequired[bool]
+    """Indicates whether the identity provider configuration is completed."""
+    enabled: _te.NotRequired[bool]
+    """Indicates whether an identity provider is enabled."""
 class Saml2MetadataConfiguration(_t.TypedDict):
     """Configuration of generated service provider metadata."""
     cacheDuration: _te.NotRequired[str]
@@ -7041,7 +8172,7 @@ class Saml2MetadataConfiguration(_t.TypedDict):
     requestedAttributes: _te.NotRequired[_b.list[Saml2RequestedAttribute] | None]
     """Array of attributes that a service provider expects an identity provider to include in Assertions."""
 class Saml2OrganizationConfiguration(_t.TypedDict):
-    """Organization that supplies a SAML2 entity."""
+    """Organization that supplies a SAML 2.0 entity."""
     name: _te.Required[str]
     """Official name of an organization."""
     displayName: _te.Required[str]
@@ -7054,7 +8185,7 @@ class Saml2RequestedAttribute(_t.TypedDict):
     name: _te.Required[str]
     """Unique name of an attribute."""
     friendlyName: _te.NotRequired[str | None]
-    """Friendy name of an attribute."""
+    """Friendly name of an attribute."""
     nameFormat: _te.NotRequired[_t.Literal["Uri", "Unspecified", "Basic"] | None]
     """Format of the `name` value."""
     isRequired: _te.NotRequired[bool | None]
@@ -7072,7 +8203,7 @@ class Saml2ServiceCertificateConfiguration(_t.TypedDict):
     status: _te.NotRequired[_t.Literal["Current", "Future"]]
     """Indicates whether certificate is currently in use or will be used in the future."""
     privateKeyContent: _te.NotRequired[str | None]
-    """Private key content in base64 format."""
+    """PKCS#12 container with a private key and a certificate as a data URL with the `data:application/x-pkcs12;base64,` prefix."""
     certificateThumbprint: _te.NotRequired[str | None]
     """Thumbprint of a currently used certificate."""
     storeName: _te.NotRequired[str | None]
@@ -7080,7 +8211,7 @@ class Saml2ServiceCertificateConfiguration(_t.TypedDict):
     storeLocation: _te.NotRequired[str | None]
     """Location of a certificate store."""
     x509FindType: _te.NotRequired[str | None]
-    """Type of an expression used to serch for a certificate according to"""
+    """Type of an expression used to search for a certificate in a certificate store."""
     metadataPublishOverride: _te.NotRequired[_t.Literal["None", "PublishUnspecified", "PublishEncryption", "PublishSigning", "DoNotPublish"] | None]
     """Type of certificate usage rule that overrides the default certificate usage rule."""
 class ScheduledComputerDeploymentTask(_t.TypedDict):
@@ -7256,7 +8387,7 @@ class SmtpSettings(_t.TypedDict):
     serverAddress: _te.Required[str]
     """SMTP server URI containing protocol, host and port."""
     tlsMode: _te.Required[_t.Literal["auto", "none", "sslOnConnect", "startTls", "startTlsWhenAvailable"]]
-    """Type of secure socket comminucation used to connect to an SMTP server."""
+    """Type of secure socket communication used to connect to an SMTP server."""
     timeout: _te.Required[str]
     """Connection timeout."""
     passwordCredential: _te.NotRequired[_b.dict[str, _t.Any] | None]
@@ -7310,6 +8441,8 @@ class SubscriptionPlan(_t.TypedDict):
     """Charge rates for consumed license units."""
     externalPlugins: _te.NotRequired[_b.list[SubscriptionPlanExternalPlugin]]
     """Array of charges for usage of services provided with external plugin functionality."""
+    veeamDataCloud: _te.NotRequired[SubscriptionPlanVeeamDataCloud]
+    """Charge rates for Veeam Data Cloud products."""
 class SubscriptionPlanBackupAndReplicationLicenses(_t.TypedDict):
     vmPrice: _te.NotRequired[float]
     """Monthly charge rate for a licensed VM protected by Veeam Backup & Replication."""
@@ -7586,7 +8719,7 @@ class SubscriptionPlanManagedBackup(_t.TypedDict):
     remoteRepositoryAllocatedSpaceUnits: _te.NotRequired[_t.Literal["GB", "TB"]]
     """Measurement units of storage space allocated to a remote Veeam Backup & Replication server."""
     remoteRoundUpBackupUsedSpace: _te.NotRequired[bool]
-    """Indicates whether cost of storage used by remoste services must be rounded up to a full data block cost when the consumed storage space does not match data block size."""
+    """Indicates whether cost of storage used by remote services must be rounded up to a full data block cost when the consumed storage space does not match data block size."""
     remoteBackupUsedSpaceChunkSize: _te.NotRequired[int]
     """Size of a block of consumed storage space allocated to a remote Veeam Backup & Replication server."""
     hostedManagedVmPrice: _te.NotRequired[float]
@@ -7913,6 +9046,45 @@ class SubscriptionPlanVb365(_t.TypedDict):
     """Charge rate for one GB or TB of allocated storage space on a repository."""
     repositoryAllocatedSpaceUnits: _te.NotRequired[_t.Literal["GB", "TB"]]
     """Measurement units of allocated storage space on a repository."""
+class SubscriptionPlanVeeamDataCloud(_t.TypedDict):
+    microsoftEntraIdPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft Entra ID."""
+    microsoft365ExpressPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Express."""
+    microsoft365FoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Foundation."""
+    microsoft365AdvancedPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Advanced."""
+    microsoft365AdvancedPlusPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Advanced Plus."""
+    microsoft365PremiumPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Premium."""
+    microsoft365PremiumPlusPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Microsoft 365 Premium Plus."""
+    azureFoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Azure Foundation for Azure."""
+    salesforceAdvancedPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud for Salesforce Advanced."""
+    vaultAzureCoreRegionAdvancedPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Advanced for Azure Core Region Data Center."""
+    vaultAzureNonCoreRegionAdvancedPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Advanced for Azure Non-Core Region Data Center."""
+    vaultAwsCoreRegionAdvancedPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Advanced for AWS Core Region Data Center."""
+    vaultAwsCoreRegionFoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Foundation for AWS Core Region Data Center."""
+    vaultAwsNonCoreRegionFoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Foundation for AWS Non-Core Region Data Center."""
+    vaultAzureCoreRegionFoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Foundation for Azure Core Region Data Center."""
+    vaultAzureNonCoreRegionFoundationPrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Foundation for Azure Non-Core Region Data Center."""
+    vaultAzureArchivePrice: _te.NotRequired[float]
+    """Charge rate for Veeam Data Cloud Vault Archive for Azure."""
+    intelligentResOpsFoundationSaasForM365Price: _te.NotRequired[float]
+    """Charge rate for Veeam Intelligent ResOps Foundation - SaaS - for VDC Microsoft 365."""
+    intelligentResOpsAdvancedSaasForM365Price: _te.NotRequired[float]
+    """Charge rate for Veeam Intelligent ResOps Advanced - SaaS - for VDC Microsoft 365."""
 class SubscriptionPlanVeeamOneLicenses(_t.TypedDict):
     monitoredObjectPrice: _te.NotRequired[float]
     """Monthly charge rate for a licensed object monitored in Veeam ONE."""
@@ -8024,6 +9196,31 @@ class TenantBackupResourceUsage(_t.TypedDict):
     """Number of workstation backups that a company stores on a cloud repository."""
     vmBackups: _te.NotRequired[int]
     """Number of VM backups that a company stores on a cloud repository."""
+class TenantLicenseUsage(_t.TypedDict):
+    usedVmBackupCount: _te.Required[int | None]
+    """Number of VM backups of a tenant that consume Veeam Cloud Connect licenses."""
+    usedServerBackupCount: _te.Required[int | None]
+    """Number of server backups of a tenant that consume Veeam Cloud Connect licenses."""
+    usedWorkstationBackupCount: _te.Required[int | None]
+    """Number of workstation backups of a tenant that consume Veeam Cloud Connect licenses."""
+    usedVmReplicaCount: _te.Required[int | None]
+    """Number of VM replicas of a tenant that consume Veeam Cloud Connect licenses."""
+    rentalVmBackupCount: _te.Required[int | None]
+    """Number of VM backups of a tenant with rental licenses installed."""
+    rentalServerBackupCount: _te.Required[int | None]
+    """Number of server backups of a tenant with rental licenses installed."""
+    rentalWorkstationBackupCount: _te.Required[int | None]
+    """Number of workstation backups of a tenant with rental licenses installed."""
+    rentalVmReplicaCount: _te.Required[int | None]
+    """Number of VM replicas of a tenant with rental licenses installed."""
+    newVmBackupCount: _te.Required[int | None]
+    """Number of VM backups of a tenant activated within the current calendar month."""
+    newServerBackupCount: _te.Required[int | None]
+    """Number of server backups of a tenant activated within the current calendar month."""
+    newWorkstationBackupCount: _te.Required[int | None]
+    """Number of workstation backups of a tenant activated within the current calendar month."""
+    newVmReplicaCount: _te.Required[int | None]
+    """Number of VM replicas of a tenant activated within the current calendar month."""
 class TenantReplicationResource(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a cloud replication resource."""
@@ -8080,7 +9277,7 @@ class TenantReplicationResourceUsage(_t.TypedDict):
     tenantUid: _te.NotRequired[str]
     """UID assigned to a tenant."""
     siteUid: _te.NotRequired[str]
-    """UID assigned to a Veeam Cloud Connect server on which a management agent is installed."""
+    """UID assigned to a Veeam Cloud Connect site."""
     vCPUsConsumed: _te.NotRequired[int]
     """Number of replicated VMs vCPUs."""
     memoryUsage: _te.NotRequired[int]
@@ -8146,7 +9343,7 @@ class TenantVcdReplicationResourceUsage(_t.TypedDict):
     tenantUid: _te.NotRequired[str]
     """UID assigned to a tenant."""
     siteUid: _te.NotRequired[str]
-    """UID assigned to a Veeam Cloud Connect server on which a management agent is installed."""
+    """UID assigned to a Veeam Cloud Connect site."""
     cpuCountConsumed: _te.NotRequired[int]
     """Number of replicated VMs CPUs."""
     memoryUsage: _te.NotRequired[int]
@@ -8218,6 +9415,9 @@ class UnverifiedAgent(_t.TypedDict):
     """Platform type of an agent."""
     tag: _te.NotRequired[str | None]
     """Additional information."""
+class UpdatePluginAgentAccessRequest(_t.TypedDict):
+    enabled: _te.Required[bool | None]
+    """Indicates whether the plugin must run on the management agent."""
 class UpdatePluginAgentRulesRequest(_t.TypedDict):
     allowAgemtIds: _te.NotRequired[_b.list[str] | None]
     """Array of IDs assigned to management agents that are permitted to access plugin."""
@@ -8225,6 +9425,11 @@ class UpdatePluginAgentRulesRequest(_t.TypedDict):
     """Array of IDs assigned to management agents that are not permitted to access plugin."""
     allowAgentsByDefault: _te.NotRequired[bool | None]
     """Defines whether all other management agents are permitted to access plugin by default."""
+class UpdatePluginLimitsRequest(_t.TypedDict):
+    agentTrafficMaxMBps: _te.NotRequired[int | None]
+    """Limit of total traffic between the plugin and all management agents, in MB/s."""
+    agentTargetsLocked: _te.NotRequired[bool | None]
+    """Indicates whether the plugin is forbidden to change the list of management agents to which its agent part is deployed."""
 class UpdatePluginOrganizationRulesRequest(_t.TypedDict):
     allowOrganizationIds: _te.NotRequired[_b.list[str] | None]
     """Array of IDs assigned to organizations that are permitted to access plugin."""
@@ -8351,6 +9556,31 @@ class UserProfile(_t.TypedDict):
     phone: _te.NotRequired[str | None]
     """Telephone number of a user or user organization."""
 UserRole: _te.TypeAlias = _t.Literal["Unknown", "PortalAdministrator", "PortalOperator", "PortalReadonlyOperator", "SiteAdministrator", "CompanyLocationAdministrator", "CompanyLocationUser", "CompanyOwner", "CompanyAdministrator", "CompanyInvoiceAuditor", "CompanySubtenant", "ResellerOwner", "ResellerOperator", "ResellerUser", "ResellerInvoiceAuditor", "ResellerAdministrator", "CompanyTenant"]
+class VAppBackupRestorePoint(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a restore point of a vApp."""
+    vAppUid: _te.NotRequired[str]
+    """UID assigned to a vApp in Veeam Backup & Replication."""
+    restorePointUid: _te.NotRequired[str]
+    """UID assigned to a restore point that contains a vApp."""
+    vAppName: _te.NotRequired[str | None]
+    """Name of a vApp."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    backupUid: _te.NotRequired[str]
+    """UID assigned to a backup chain."""
+    jobUid: _te.NotRequired[str | None]
+    """UID assigned to a backup job."""
+    filePath: _te.NotRequired[str | None]
+    """Path to a backup file location."""
+    size: _te.NotRequired[int | None]
+    """Size of a backup file of a restore point, in bytes."""
+    dataSize: _te.NotRequired[int | None]
+    """Amount of data in a backup file of a restore point, in bytes."""
+    backupCreationTime: _te.NotRequired[str | None]
+    """Date and time when a backup was created."""
+    fileCreationTime: _te.NotRequired[str | None]
+    """Date and time when a restore point was created."""
 class VOneDeploymentConfiguration(_t.TypedDict):
     """Deployment configuration."""
     distribution: _te.NotRequired[VOneDeploymentDistributionSource | None]
@@ -8989,7 +10219,7 @@ class Vb365OnPremisesMicrosoftSharePointSettings(_t.TypedDict):
     skipRevocationCheck: _te.NotRequired[bool]
     """Indicates whether the check of certificate expiration against the certificate revocation list must not be performed."""
 class Vb365OrganizationBase(_t.TypedDict):
-    instanceUid: _te.NotRequired[str]
+    instanceUid: _te.Required[str]
     """UID assigned to a Microsoft organization."""
     name: _te.Required[str]
     """Name of a Microsoft organization."""
@@ -9397,10 +10627,10 @@ class VdcVaultSubscription(_t.TypedDict):
     type: _te.NotRequired[VdcVaultSubscriptionType]
     status: _te.NotRequired[VdcVaultSubscriptionStatus]
     managedOrganizationType: _te.NotRequired[VdcVaultSubscriptionManagedOrganizationType]
-VdcVaultSubscriptionEdition: _te.TypeAlias = _t.Literal["Unknown", "AdvancedCore", "AdvancedNonCore", "FoundationCore", "FoundationNonCore"]
+VdcVaultSubscriptionEdition: _te.TypeAlias = _t.Literal["Unknown", "AdvancedCore", "AdvancedNonCore", "FoundationCore", "FoundationNonCore", "Archive"]
 VdcVaultSubscriptionManagedOrganizationType: _te.TypeAlias = _t.Literal["Unknown", "Provider", "Client"]
 VdcVaultSubscriptionStatus: _te.TypeAlias = _t.Literal["Unknown", "Active", "Suspended", "Terminated"]
-VdcVaultSubscriptionType: _te.TypeAlias = _t.Literal["Unknown", "Azure", "Aws"]
+VdcVaultSubscriptionType: _te.TypeAlias = _t.Literal["Unknown", "Azure", "Aws", "AzureArchive"]
 class VdcVaultTenant(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
     """UID assigned to a Veeam Data Cloud Vault tenant."""
@@ -9417,7 +10647,32 @@ class VdcVaultTenantInput(_t.TypedDict):
     subscriptionUid: _te.Required[str]
     """UID assigned to a Veeam Data Cloud Vault subscription."""
 VdcVaultTenantStatusReadonly: _te.TypeAlias = _t.Literal["Unknown", "Healthy", "Warning", "Error"]
-VdcVaultType: _te.TypeAlias = _t.Literal["Unknown", "Standard"]
+VdcVaultType: _te.TypeAlias = _t.Literal["Unknown", "Standard", "Archive"]
+class VeeamUpdaterConnection(_t.TypedDict):
+    """Connection parameters for a hosted Veeam Backup & Replication server."""
+    hostname: _te.Required[str]
+    """Host name or IP address of the target server."""
+    port: _te.Required[int]
+    """TCP port of the Veeam Updater service on the target server."""
+    trustedThumbprint: _te.NotRequired[str | None]
+    """SHA-1 thumbprint of the trusted TLS certificate."""
+    serverType: _te.NotRequired[EHostedAgentTargetType]
+class VeeamUpdaterConnectionCredential(_t.TypedDict):
+    """Connection parameters and credentials for a hosted Veeam Backup & Replication server."""
+    connection: _te.Required[VeeamUpdaterConnection]
+    userName: _te.Required[str]
+    """User name used to connect to the target server."""
+    password: _te.NotRequired[str | None]
+    """Password used to connect to the target server."""
+class VeeamUpdaterConnectionValidationResult(_t.TypedDict):
+    valid: _te.NotRequired[bool]
+    """Indicates whether the management agent can be deployed."""
+    message: _te.NotRequired[str | None]
+    """Message with details of the check result."""
+class VeeamUpdaterHostedConnectionCredential(_t.TypedDict):
+    clusteredAgentUid: _te.NotRequired[str | None]
+    """UID assigned to a clustered management agent."""
+    connectionCredential: _te.Required[VeeamUpdaterConnectionCredential]
 class VirtualServerTag(_t.TypedDict):
     urn: _te.Required[str]
     """Tag URN."""
@@ -9429,6 +10684,29 @@ class VirtualServerTag(_t.TypedDict):
     """UID assigned to a vCenter Server to which a tag belongs."""
     hostName: _te.NotRequired[str | None]
     """Name of a vCenter Server to which a tag belongs."""
+class VlanConfiguration(_t.TypedDict):
+    instanceUid: _te.NotRequired[str]
+    """UID assigned to a VLAN configuration."""
+    backupServerUid: _te.NotRequired[str]
+    """UID assigned to a Veeam Backup & Replication server."""
+    name: _te.NotRequired[str]
+    """Name of a VLAN configuration."""
+    platformType: _te.NotRequired[_t.Literal["Unknown", "VMware", "HyperV"]]
+    """Virtualization platform."""
+    vlanIdsWithInternetLowerBound: _te.NotRequired[int]
+    """First VLAN ID in the range of VLANs for networks with internet access."""
+    vlanIdsWithInternetUpperBound: _te.NotRequired[int]
+    """Last VLAN ID in the range of VLANs for networks with internet access."""
+    vlanIdsWithoutInternetLowerBound: _te.NotRequired[int]
+    """First VLAN ID in the range of VLANs for networks without internet access."""
+    vlanIdsWithoutInternetUpperBound: _te.NotRequired[int]
+    """Last VLAN ID in the range of VLANs for networks without internet access."""
+    switchName: _te.NotRequired[str | None]
+    """Name of a virtual switch."""
+    switchId: _te.NotRequired[str | None]
+    """ID of a virtual switch."""
+    clusterName: _te.NotRequired[str | None]
+    """Name of a cluster."""
 class Warning(_t.TypedDict):
     message: _te.NotRequired[str]
     """Warning message."""
@@ -9487,7 +10765,7 @@ class WelcomeEmailOptions(_t.TypedDict):
 WinContextType: _te.TypeAlias = _t.Literal["machine", "domain", "applicationDirectory"]
 class WindowsActiveDirectoryBasedDiscoveryRule(_t.TypedDict):
     instanceUid: _te.NotRequired[str]
-    """UID assigned to an Microsoft Entra ID discovery rule."""
+    """UID assigned to a Microsoft Entra ID discovery rule."""
     customQuery: _te.NotRequired[str | None]
     """LDAP query that returns a list of computers to scan."""
     adMethod: _te.Required[_t.Literal["Unknown", "Search", "Query", "Custom"]]
@@ -9498,7 +10776,7 @@ class WindowsActiveDirectoryBasedDiscoveryRule(_t.TypedDict):
 WindowsActiveDirectoryBasedDiscoveryRuleExpand: _te.TypeAlias = _t.Literal["DiscoveryRule", "WindowsDiscoveryRule"]
 class WindowsActiveDirectoryBasedDiscoveryRuleInput(_t.TypedDict):
     name: _te.Required[str]
-    """Name of an Microsoft Entra ID discovery rule."""
+    """Name of a Microsoft Entra ID discovery rule."""
     masterAgentUid: _te.Required[str]
     """UID assigned to a master agent."""
     skipOfflineComputersDays: _te.NotRequired[int | None]
@@ -9798,6 +11076,10 @@ class WindowsFileLevelBackupSource(_t.TypedDict):
     """Array of file names and/or masks for file types that must be protected."""
     exclusionMasks: _te.NotRequired[_b.list[str] | None]
     """Array of file names and/or masks for file types that must not be protected."""
+    inclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must be protected."""
+    exclusionPaths: _te.NotRequired[_b.list[str] | None]
+    """Array of absolute paths and path patterns of objects (files and folders) that must not be protected."""
     osfilesIncluded: _te.NotRequired[bool]
     """Indicates whether the job must protect the OS data."""
     excludeOneDriveFolders: _te.NotRequired[bool]
@@ -9870,6 +11152,18 @@ class WindowsMaintenanceJobSettings(_t.TypedDict):
     """Full backup file maintenance settings > The `null` value indicates that maintenance of full backup files is disabled."""
     fullHealthCheck: _te.NotRequired[bool]
     """Indicates whether a full health check is enabled for an object storage."""
+class WindowsManagementAgentDeploymentConfiguration(_t.TypedDict):
+    mode: _te.Required[ManagementAgentDeploymentMode]
+    hostname: _te.Required[str]
+    """Host name or IP address of a target computer."""
+    credentials: _te.Required[DomainCredentials]
+    """Credentials of an account with local administrator permissions on a target computer."""
+    allowAutoRebootIfNeeded: _te.NotRequired[bool]
+    """Indicates whether a target computer can be rebooted automatically if the installation requires it."""
+    masterAgentSettings: _te.NotRequired[MasterAgentDeploymentSettings | None]
+    """Settings of a master management agent."""
+    hostedSettings: _te.NotRequired[HostedManagementAgentDeploymentSettings | None]
+    """Settings of an installation performed by the Veeam Service Provider Console server."""
 class WindowsMonthlyScheduleCalendarSettings(_t.TypedDict):
     weekDayNumber: _te.Required[_t.Literal["First", "Second", "Third", "Fourth", "Last"]]
     """Ordinal number of the week."""
@@ -10069,6 +11363,20 @@ class WindowsWorkstationModeJobSettings(_t.TypedDict):
     """Scheduling settings for a backup job."""
     retentionSettings: _te.NotRequired[WindowsWorkstationJobRetentionSettings]
     """Retention policy settings for a backup job."""
+class WizardProxySession(_t.TypedDict):
+    userUid: _te.NotRequired[str]
+    """UID of a user that created a proxy session."""
+    managementAgentUid: _te.NotRequired[str]
+    """UID assigned to a management agent."""
+    product: _te.NotRequired[ProxyProduct]
+    creationTime: _te.NotRequired[str]
+    """Date and time when a proxy session was created."""
+    lastActionTime: _te.NotRequired[str]
+    """Date and time of the latest action performed inside a proxy session."""
+    vbrSecurityRoleUid: _te.NotRequired[str | None]
+    """UID assigned to a Veeam Backup & Replication security role to which the wizard proxy session is scoped."""
+    organizationUid: _te.NotRequired[str | None]
+    """UID assigned to a company for which the wizard proxy session acts."""
 class WorkloadLicenseUsage(_t.TypedDict):
     workloadType: _te.NotRequired[_t.Literal["Unknown", "VBR_VM", "VBR_Cloud_VM", "VAC_Workstation_Agent", "VAC_Server_Agent", "VBR_Workstation_Agent", "VBR_Server_Agent", "VBR_Application_Plugins", "VBR_NAS_Backup", "CC_VM_Backup", "CC_Workstation_Backup", "CC_Server_Backup", "CC_VM_Replica", "VONE_VM", "VONE_Cloud_VM", "VONE_Workstation_Agent", "VONE_Server_Agent", "VONE_Nas_Backup", "VB365_User", "VBR_NAS_Server", "VBR_Cloud_Database", "VBR_Cloud_File_Share", "VBR_Tape_Backup", "VBR_Tape_Server", "VONE_Cloud_Database", "VONE_Cloud_File_Share", "VONE_Tape_Backup", "VONE_User", "Dynamic"]]
     """Workload type."""

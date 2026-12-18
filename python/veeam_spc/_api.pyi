@@ -4,7 +4,7 @@ from typing import Any
 
 from . import models as m
 
-KNOWN_VERSIONS: list[str]  # 3.5.1, 3.6, 3.6.1, 3.6.2, 3.7
+KNOWN_VERSIONS: list[str]  # 3.5.1, 3.6, 3.6.1, 3.6.2, 3.7, 3.8
 
 class Api:
     async def abort_backup_server_multipart_patch(self, backup_server_uid: str, upload_uid: str) -> m.Envelope[dict[str, _t.Any]]:
@@ -47,10 +47,10 @@ class Api:
         """Assign Public Key to User
 
         POST /users/{userUid}/logins/asymmetricalgorithm (API 3.5.1+)"""
-    async def add_existing_public_cloud_aws_appliance(self, site_uid: str, *, select: str | None = None, body: m.PublicCloudAwsAddExistingApplianceInput | None = None) -> m.Envelope[m.PublicCloudApplianceDeploymentTask]:
+    async def add_existing_public_cloud_aws_appliance(self, site_uid: str, body: m.PublicCloudAwsAddExistingApplianceInput, *, select: str | None = None) -> m.Envelope[m.PublicCloudApplianceDeploymentTask]:
         """Connect Veeam Backup for AWS Appliance
 
-        POST /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/connect (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/connect (API 3.5.1+)"""
     async def add_existing_public_cloud_azure_account(self, site_uid: str, body: m.PublicCloudExistingAzureAccountInput, *, select: str | None = None) -> m.Envelope[m.PublicCloudAzureAccount]:
         """Add Existing Microsoft Azure Account
 
@@ -75,6 +75,18 @@ class Api:
         """Assign Job to Company
 
         POST /infrastructure/backupServers/jobs/{jobUid}/assign (API 3.5.1+)"""
+    async def assign_backup_server_job_security_role(self, job_uid: str, role_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Grant Security Role Access to Backup Server Job
+
+        POST /infrastructure/backupServers/jobs/{jobUid}/securityRoles/{roleUid} (API 3.8+)"""
+    async def assign_backup_server_security_role(self, trustee_uid: str, body: m.BackupServerSecurityRoleAssignmentInput, *, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityRoleAssignment]]:
+        """Assign Security Roles to Trustee
+
+        POST /infrastructure/backupServerSecurity/trustees/{trusteeUid}/roleAssignments (API 3.8+)"""
+    async def assign_backup_server_security_role_to_claim_rule(self, trustee_uid: str, body: m.BackupServerSecurityClaimRuleGrantInput, *, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityRoleAssignment]]:
+        """Grant Security Roles Through Claim Mapping Rule
+
+        POST /infrastructure/backupServerSecurity/trustees/{trusteeUid}/roleAssignments/claimRuleGrants (API 3.8+)"""
     async def assign_company_to_reseller(self, reseller_uid: str, company_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Assign Company to Reseller
 
@@ -115,6 +127,14 @@ class Api:
         """Attach Secondary Node to High Availability Cluster
 
         POST /infrastructure/managementAgents/{managementAgentUid}/secondaryHighAvailabilityClusterNodes (API 3.7+)"""
+    async def can_save_hosted_agent(self, body: m.VeeamUpdaterConnectionCredential, *, select: str | None = None) -> m.Envelope[m.VeeamUpdaterConnectionValidationResult]:
+        """Check If Hosted Linux Management Agent Can Be Deployed
+
+        POST /deployment/canSaveHostedAgent (API 3.8+)"""
+    async def can_save_hosted_clustered_agent(self, body: m.VeeamUpdaterHostedConnectionCredential, *, select: str | None = None) -> m.Envelope[m.VeeamUpdaterConnectionValidationResult]:
+        """Check If Clustered Hosted Linux Management Agent Can Be Deployed
+
+        POST /deployment/canSaveHostedClusteredAgent (API 3.8+)"""
     async def cancel_async_action(self, action_id: str) -> m.Envelope[dict[str, _t.Any]]:
         """Cancel Async Action
 
@@ -124,7 +144,7 @@ class Api:
 
         POST /organizations/companies/billing/invoices/{invoiceUid}/changePaidState (API 3.5.1+)"""
     async def check_uniqueness_for_identity_provider_name(self, name: str, *, select: str | None = None) -> m.Envelope[bool]:
-        """Check Uniqueness of Identity Provider Name.
+        """Check Uniqueness of Identity Provider Name
 
         POST /organizations/identityProviders/name (API 3.5.1+)"""
     async def check_vb365_microsoft365_organization_certificate_existence_in_the_storage(self, vb365_server_uid: str, vb365_organization_uid: str, application_uid: str, *, select: str | None = None) -> m.Envelope[bool]:
@@ -183,6 +203,14 @@ class Api:
         """Create Device Code
 
         POST /infrastructure/vb365Servers/{vb365ServerUid}/organizations/deviceCode (API 3.5.1+)"""
+    async def create_backup_failover_plan(self, backup_server_uid: str, body: m.BackupFailoverPlanInput, *, select: str | None = None) -> m.Envelope[m.BackupFailoverPlan]:
+        """Create Failover Plan
+
+        POST /infrastructure/backupServers/{backupServerUid}/failoverplans (API 3.8+)"""
+    async def create_backup_hardware_plan(self, site_uid: str, body: m.BackupHardwarePlanInput, *, select: str | None = None) -> m.Envelope[m.BackupHardwarePlan]:
+        """Create Hardware Plan
+
+        POST /infrastructure/sites/{siteUid}/hardwarePlans (API 3.8+)"""
     async def create_backup_server_backup_vm_v_sphere_job(self, backup_server_uid: str, body: m.BackupServerBackupJobConfiguration, *, mapped_organization_uid: str | None = None, select: str | None = None) -> m.Envelope[m.BackupServerBackupJobConfiguration]:
         """Create VMware vSphere VM Backup Job
 
@@ -203,10 +231,18 @@ class Api:
         """Starts Patch Upload to Veeam Backup & Replication Server
 
         POST /infrastructure/backupServers/{backupServerUid}/patch/upload/multipart/create (API 3.5.1+)"""
+    async def create_backup_server_security_role(self, backup_server_uid: str, body: m.BackupServerSecurityRoleInput, *, select: str | None = None) -> m.Envelope[m.BackupServerSecurityRole]:
+        """Create Security Role on Backup Server
+
+        POST /infrastructure/backupServers/{backupServerUid}/security/roles (API 3.8+)"""
     async def create_backup_server_standard_credentials(self, backup_server_uid: str, body: m.BackupServerCredentialsStandardInput, *, select: str | None = None) -> m.Envelope[m.BackupServerCredentialsStandard]:
         """Add Veeam Backup & Replication Server Standard Credentials.
 
         POST /infrastructure/backupServers/{backupServerUid}/credentials/standard (API 3.5.1+)"""
+    async def create_backup_server_veeam_vault_archive_repository(self, backup_server_uid: str, body: m.BackupServerVeeamVaultArchiveRepository, *, overwrite_owner: bool | None = None, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultArchiveRepository]:
+        """Create Veeam Data Cloud Vault Archive Backup Repository Connected to Backup Server
+
+        POST /infrastructure/backupServers/{backupServerUid}/repositories/veeamVaultArchive (API 3.8+)"""
     async def create_backup_server_veeam_vault_repository(self, backup_server_uid: str, body: m.BackupServerVeeamVaultRepository, *, overwrite_owner: bool | None = None, import_backup: bool | None = None, import_index: bool | None = None, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultRepository]:
         """Create Veeam Data Cloud Vault Backup Repository Connected to Backup Server
 
@@ -215,6 +251,18 @@ class Api:
         """Create Windows Local Backup Repository Connected to Backup Server
 
         POST /infrastructure/backupServers/{backupServerUid}/repositories/winLocal (API 3.6.2+)"""
+    async def create_cloud_gateway(self, site_uid: str, body: m.CloudGatewayInput, *, select: str | None = None) -> m.Envelope[m.CloudGateway]:
+        """Create Cloud Gateway
+
+        POST /infrastructure/sites/{siteUid}/cloudgateways (API 3.8+)"""
+    async def create_cloud_gateway_pool(self, site_uid: str, body: m.CloudGatewayPoolInput, *, select: str | None = None) -> m.Envelope[m.CloudGatewayPool]:
+        """Create Cloud Gateway Pool
+
+        POST /infrastructure/sites/{siteUid}/cloudgatewaypools (API 3.8+)"""
+    async def create_cloud_public_ips(self, site_uid: str, body: m.CloudPublicIpAddressInput, *, select: str | None = None) -> m.Envelope[list[m.CloudPublicIpAddress]]:
+        """Add Cloud Public IP Addresses
+
+        POST /infrastructure/sites/{siteUid}/cloudPublicIps (API 3.8+)"""
     async def create_company(self, body: m.CompanyInput, *, select: str | None = None) -> m.Envelope[m.Company]:
         """Create Company
 
@@ -267,6 +315,18 @@ class Api:
         """Configure Custom Settings for Organization Email Notifications
 
         POST /organizations/{organizationUid}/configuration/notification/welcomeEmail (API 3.5.1+)"""
+    async def create_dcp_organization(self, body: m.DcpOrganizationInput, *, select: str | None = None) -> m.Envelope[m.DcpOrganization]:
+        """Add Veeam DataAI Command Platform Organization
+
+        POST /dcp/organizations (API 3.8+)"""
+    async def create_dcp_organization_mapping(self, dcp_organization_id: str, organization_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Map Veeam DataAI Command Platform Organization to Company
+
+        POST /dcp/organizations/{dcpOrganizationId}/mapping (API 3.8+)"""
+    async def create_hosted_backup_server(self, body: m.HostedBackupServerConnectionSettings, *, select: str | None = None) -> m.Envelope[m.HostedBackupServer]:
+        """Register Hosted Veeam Backup & Replication Server
+
+        POST /infrastructure/backupServers/hosted (API 3.8+)"""
     async def create_identity_provider_rule(self, organization_uid: str, identity_provider_name: str, body: m.IdentityProviderRoleMappingRule, *, select: str | None = None) -> m.Envelope[m.IdentityProviderRoleMappingRule]:
         """Create Mapping Rule for Organization Identity Provider
 
@@ -323,6 +383,10 @@ class Api:
         """Create Veeam Backup for Google Cloud Appliance
 
         POST /infrastructure/sites/{siteUid}/publicCloud/google/appliances/deploy (API 3.5.1+)"""
+    async def create_oidc_identity_provider(self, organization_uid: str, body: m.OidcIdentityProviderSettingsInput, *, select: str | None = None) -> m.Envelope[m.OidcIdentityProviderSettings]:
+        """Create OpenID Connect Identity Provider
+
+        POST /organizations/{organizationUid}/identityProviders/oidc (API 3.8+)"""
     async def create_org_container(self, body: m.OrgContainerInput, *, select: str | None = None) -> m.Envelope[m.OrgContainer]:
         """Create Container
 
@@ -379,6 +443,10 @@ class Api:
         """Create VCSP Pulse Tenant
 
         POST /pulse/tenants (API 3.5.1+)"""
+    async def create_report_configuration(self, body: m.ReportConfigurationInput, *, select: str | None = None) -> m.Envelope[m.ReportConfiguration]:
+        """Create Report Configuration
+
+        POST /reports/configurations (API 3.8+)"""
     async def create_reseller(self, body: m.ResellerInput, *, select: str | None = None) -> m.Envelope[m.Reseller]:
         """Create Reseller
 
@@ -415,8 +483,8 @@ class Api:
         """Reset User Password
 
         POST /users/resetpassword (API 3.5.1+)"""
-    async def create_saml2_identity_provider(self, organization_uid: str, body: m.IdentityProviderSettingsInput, *, select: str | None = None) -> m.Envelope[m.IdentityProviderSettings]:
-        """Create SAML2 Identity Provider
+    async def create_saml2_identity_provider(self, organization_uid: str, body: m.Saml2IdentityProviderSettingsInput, *, select: str | None = None) -> m.Envelope[m.Saml2IdentityProviderSettings]:
+        """Create SAML 2.0 Identity Provider
 
         POST /organizations/{organizationUid}/identityProviders/saml2 (API 3.5.1+)"""
     async def create_subscription_plan(self, body: m.SubscriptionPlan, *, select: str | None = None) -> m.Envelope[m.SubscriptionPlan]:
@@ -529,6 +597,14 @@ class Api:
         """Delete Backup Agent
 
         DELETE /infrastructure/backupAgents/{backupAgentUid} (API 3.5.1+)"""
+    async def delete_backup_failover_plan(self, plan_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Failover Plan
+
+        DELETE /infrastructure/backupServers/failoverplans/{planUid} (API 3.8+)"""
+    async def delete_backup_hardware_plan(self, instance_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Hardware Plan
+
+        DELETE /infrastructure/sites/hardwarePlans/{instanceUid} (API 3.8+)"""
     async def delete_backup_policy(self, policy_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Backup Policy
 
@@ -553,6 +629,22 @@ class Api:
         """Delete Backup Repository
 
         DELETE /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid} (API 3.6.2+)"""
+    async def delete_backup_server_security_role(self, backup_server_uid: str, role_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Security Role on Backup Server
+
+        DELETE /infrastructure/backupServers/{backupServerUid}/security/roles/{roleUid} (API 3.8+)"""
+    async def delete_cloud_gateway(self, gateway_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Cloud Gateway
+
+        DELETE /infrastructure/sites/cloudgateways/{gatewayUid} (API 3.8+)"""
+    async def delete_cloud_gateway_pool(self, instance_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Cloud Gateway Pool
+
+        DELETE /infrastructure/sites/cloudgatewaypools/{instanceUid} (API 3.8+)"""
+    async def delete_cloud_public_ip(self, public_ip_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Cloud Public IP Address
+
+        DELETE /infrastructure/sites/cloudPublicIps/{publicIpUid} (API 3.8+)"""
     async def delete_clustered_management_agent(self, clustered_agent_uid: str, *, select: str | None = None) -> m.Envelope[m.Warnings]:
         """Delete Clustered Management Agent
 
@@ -601,10 +693,22 @@ class Api:
         """Delete Company Veeam Backup for Microsoft 365 Resource
 
         DELETE /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid} (API 3.5.1+)"""
+    async def delete_custom_email_template(self, organization_uid: str, email_type: str, scope: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Custom Email Template
+
+        DELETE /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
     async def delete_discovery_rule(self, rule_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Discovery Rule
 
         DELETE /discovery/rules/{ruleUid} (API 3.5.1+)"""
+    async def delete_generated_report(self, report_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Generated Report
+
+        DELETE /reports/{reportUid} (API 3.8+)"""
+    async def delete_hosted_backup_server(self, management_agent_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Hosted Veeam Backup & Replication Server
+
+        DELETE /infrastructure/backupServers/hosted/{managementAgentUid} (API 3.8+)"""
     async def delete_identity_provider(self, organization_uid: str, identity_provider_name: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Organization Identity Provider
 
@@ -681,6 +785,10 @@ class Api:
         """Delete License Managed in VCSP Pulse.
 
         DELETE /pulse/licenses/{licenseUid} (API 3.5.1+)"""
+    async def delete_report_configuration(self, configuration_id: int) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Report Configuration
+
+        DELETE /reports/configurations/{configurationId} (API 3.8+)"""
     async def delete_reseller(self, reseller_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Reseller
 
@@ -777,6 +885,10 @@ class Api:
         """Delete Veeam Backup for Microsoft 365 Server
 
         DELETE /infrastructure/vb365Servers/{vb365ServerUid} (API 3.5.1+)"""
+    async def delete_vlan_configuration(self, vlan_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete VLAN Configuration
+
+        DELETE /infrastructure/sites/vlanConfigurations/{vlanUid} (API 3.8+)"""
     async def delete_webhook(self, webhook_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Webhook
 
@@ -785,6 +897,18 @@ class Api:
         """Delete Veeam Agent for Microsoft Windows Job
 
         DELETE /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid} (API 3.5.1+)"""
+    async def deploy_linux_management_agent(self, body: m.LinuxManagementAgentDeploymentConfiguration, *, select: str | None = None) -> m.Envelope[m.ManagementAgentDeploymentTask]:
+        """Deploy Management Agent on Linux Computer
+
+        POST /infrastructure/managementAgents/linux (API 3.8+)"""
+    async def deploy_windows_management_agent(self, body: m.WindowsManagementAgentDeploymentConfiguration, *, select: str | None = None) -> m.Envelope[m.ManagementAgentDeploymentTask]:
+        """Deploy Management Agent on Windows Computer
+
+        POST /infrastructure/managementAgents/windows (API 3.8+)"""
+    async def disable_dcp_backup_server(self, backup_server_uid: str, *, clear_data: bool | None = None, select: str | None = None) -> m.Envelope[m.BackupServer]:
+        """Disable Veeam Backup & Replication Server in Veeam DataAI Command Platform
+
+        POST /dcp/registeredBackupServers/{backupServerUid}/disable (API 3.8+)"""
     async def disable_organization_alarms(self, organization_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Disable Organization Alarm Templates
 
@@ -813,6 +937,10 @@ class Api:
         """Discover Domain Users and Groups
 
         POST /users/serviceProvider/localUserRule/discovery (API 3.5.1+)"""
+    async def download_generated_report_pdf(self, report_uid: str) -> _t.Any:
+        """Download Generated Report
+
+        GET /reports/{reportUid}/pdf (API 3.8+)"""
     async def download_invoice_pdf(self, invoice_uid: str) -> _t.Any:
         """Download Invoice
 
@@ -824,11 +952,11 @@ class Api:
     async def download_linux_management_package(self, *, organization_uid: str | None = None, location_uid: str | None = None, token_expiry_period_days: int | None = None, cloud_tenant_uid: str | None = None) -> _t.Any:
         """Download Management Agent Setup File for Linux
 
-        GET /infrastructure/managementAgents/packages/linux (API 3.5.1+)"""
+        POST /infrastructure/managementAgents/packages/linux (API 3.5.1+)"""
     async def download_mac_management_package(self, *, organization_uid: str | None = None, location_uid: str | None = None, token_expiry_period_days: int | None = None, package_type: str | None = None, cloud_tenant_uid: str | None = None) -> _t.Any:
         """Download Management Agent Setup File for macOS.
 
-        GET /infrastructure/managementAgents/packages/mac (API 3.5.1+)"""
+        POST /infrastructure/managementAgents/packages/mac (API 3.5.1+)"""
     async def download_pulse_license(self, license_uid: str, *, select: str | None = None) -> m.Envelope[str]:
         """Download License Managed in VCSP Pulse
 
@@ -836,7 +964,11 @@ class Api:
     async def download_windows_management_package(self, *, organization_uid: str | None = None, location_uid: str | None = None, token_expiry_period_days: int | None = None, package_type: str | None = None, os_type: str | None = None, cloud_tenant_uid: str | None = None) -> _t.Any:
         """Download Management Agent Setup File for Windows
 
-        GET /infrastructure/managementAgents/packages/windows (API 3.5.1+)"""
+        POST /infrastructure/managementAgents/packages/windows (API 3.5.1+)"""
+    async def enable_dcp_backup_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServer]:
+        """Enable Veeam Backup & Replication Server in Veeam DataAI Command Platform
+
+        POST /dcp/registeredBackupServers/{backupServerUid}/enable (API 3.8+)"""
     async def enable_disable_plugin(self, plugin_id: str, body: m.EnableDisablePluginRequest) -> m.Envelope[dict[str, _t.Any]]:
         """Modify Plugin Status.
 
@@ -925,6 +1057,10 @@ class Api:
         """Generate Quota Usage Report for Company
 
         POST /organizations/companies/{companyUid}/billing/generateQuotaUsageReport (API 3.5.1+)"""
+    async def generate_report(self, configuration_id: int, *, select: str | None = None) -> m.Envelope[str]:
+        """Generate Report
+
+        POST /reports/configurations/{configurationId}/generate (API 3.8+)"""
     async def generate_totp_secret(self, *, select: str | None = None) -> m.Envelope[m.TotpSecret]:
         """Obtain TOTP Secret
 
@@ -963,15 +1099,15 @@ class Api:
         """Get All Active UI Proxy Sessions
 
         GET /uiproxy/sessions (API 3.7+)"""
-    async def get_active_wizard_proxy_sessions(self, *, select: str | None = None) -> m.Envelope[list[m.ProxySession]]:
+    async def get_active_wizard_proxy_sessions(self, *, select: str | None = None) -> m.Envelope[list[m.WizardProxySession]]:
         """Get All Active Wizard Proxy Sessions
 
         GET /wizardproxy/sessions (API 3.7+)"""
-    async def get_activity_logs(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.ActivityLog]]:
+    async def get_activity_logs(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None, severity: str | None = None, source: str | None = None, source_kind: str | None = None) -> m.Envelope[list[m.ActivityLog]]:
         """Get All Activity Log Records
 
         GET /eventLogs/activityLogs (API 3.5.1+)"""
-    async def get_activity_logs_all(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, select: str | None = None) -> list[m.ActivityLog]:
+    async def get_activity_logs_all(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, select: str | None = None, severity: str | None = None, source: str | None = None, source_kind: str | None = None) -> list[m.ActivityLog]:
         """Every page of get_activity_logs, concatenated."""
     async def get_alarm(self, alarm_uid: str, *, select: str | None = None) -> m.Envelope[m.Alarm]:
         """Get Alarm Template
@@ -1079,12 +1215,26 @@ class Api:
         """Get Failover Plan
 
         GET /infrastructure/backupServers/failoverplans/{planUid} (API 3.5.1+)"""
+    async def get_backup_failover_plan_object(self, plan_uid: str, object_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupFailoverPlanObject]:
+        """Get Failover Plan Object
+
+        GET /infrastructure/backupServers/failoverplans/{planUid}/objects/{objectUid} (API 3.8+)"""
     async def get_backup_failover_plan_objects(self, plan_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupFailoverPlanObject]]:
         """Get All Objects of Failover Plan
 
         GET /infrastructure/backupServers/failoverplans/{planUid}/objects (API 3.5.1+)"""
     async def get_backup_failover_plan_objects_all(self, plan_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupFailoverPlanObject]:
         """Every page of get_backup_failover_plan_objects, concatenated."""
+    async def get_backup_failover_plan_session(self, session_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupFailoverPlanSession]:
+        """Get Failover Plan Session
+
+        GET /infrastructure/backupServers/failoverplans/sessions/{sessionUid} (API 3.8+)"""
+    async def get_backup_failover_plan_sessions(self, plan_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupFailoverPlanSession]]:
+        """Get Latest Session of Failover Plan
+
+        GET /infrastructure/backupServers/failoverplans/{planUid}/sessions (API 3.8+)"""
+    async def get_backup_failover_plan_sessions_all(self, plan_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupFailoverPlanSession]:
+        """Every page of get_backup_failover_plan_sessions, concatenated."""
     async def get_backup_failover_plans(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupFailoverPlan]]:
         """Get All Failover Plans
 
@@ -1109,6 +1259,18 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/failoverplans/objects (API 3.5.1+)"""
     async def get_backup_failover_plans_objects_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupFailoverPlanObject]:
         """Every page of get_backup_failover_plans_objects_by_server, concatenated."""
+    async def get_backup_failover_plans_sessions(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupFailoverPlanSession]]:
+        """Get Latest Sessions of All Failover Plans
+
+        GET /infrastructure/backupServers/failoverplans/sessions (API 3.8+)"""
+    async def get_backup_failover_plans_sessions_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupFailoverPlanSession]:
+        """Every page of get_backup_failover_plans_sessions, concatenated."""
+    async def get_backup_failover_plans_sessions_by_server(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupFailoverPlanSession]]:
+        """Get Latest Sessions of Failover Plans Configured on Backup Server
+
+        GET /infrastructure/backupServers/{backupServerUid}/failoverplans/sessions (API 3.8+)"""
+    async def get_backup_failover_plans_sessions_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupFailoverPlanSession]:
+        """Every page of get_backup_failover_plans_sessions_by_server, concatenated."""
     async def get_backup_hardware_plan(self, instance_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupHardwarePlan]:
         """Get Hardware Plan
 
@@ -1585,6 +1747,12 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/jobs/immediateBackupCopyJobs/objects (API 3.7+)"""
     async def get_backup_server_immediate_backup_copy_jobs_linked_job_objects_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerJobLinkedJobObject]:
         """Every page of get_backup_server_immediate_backup_copy_jobs_linked_job_objects_by_server, concatenated."""
+    async def get_backup_server_instant_recovery_sessions(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerInstantRecoverySession]]:
+        """Get All Instant Recovery Sessions
+
+        GET /infrastructure/backupServers/instantRecoverySessions (API 3.8+)"""
+    async def get_backup_server_instant_recovery_sessions_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerInstantRecoverySession]:
+        """Every page of get_backup_server_instant_recovery_sessions, concatenated."""
     async def get_backup_server_job(self, job_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServerJob]:
         """Get Job
 
@@ -1595,6 +1763,12 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/jobs (API 3.5.1+)"""
     async def get_backup_server_job_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerJob]:
         """Every page of get_backup_server_job_by_server, concatenated."""
+    async def get_backup_server_job_security_roles(self, job_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityRole]]:
+        """Get All Security Roles with Access to Backup Server Job
+
+        GET /infrastructure/backupServers/jobs/{jobUid}/securityRoles (API 3.8+)"""
+    async def get_backup_server_job_security_roles_all(self, job_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSecurityRole]:
+        """Every page of get_backup_server_job_security_roles, concatenated."""
     async def get_backup_server_jobs(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerJob]]:
         """Get All Jobs
 
@@ -1689,6 +1863,18 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/publicCloud/appliances (API 3.5.1+)"""
     async def get_backup_server_public_cloud_appliances_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerPublicCloudAppliance]:
         """Every page of get_backup_server_public_cloud_appliances_by_server, concatenated."""
+    async def get_backup_server_replicas(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerReplica]]:
+        """Get All Replicas
+
+        GET /infrastructure/backupServers/replicas (API 3.8+)"""
+    async def get_backup_server_replicas_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerReplica]:
+        """Every page of get_backup_server_replicas, concatenated."""
+    async def get_backup_server_replicas_by_server(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerReplica]]:
+        """Get All Replicas Created on Backup Server
+
+        GET /infrastructure/backupServers/{backupServerUid}/replicas (API 3.8+)"""
+    async def get_backup_server_replicas_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerReplica]:
+        """Every page of get_backup_server_replicas_by_server, concatenated."""
     async def get_backup_server_replication_vm_job(self, job_uid: str, *, select: str | None = None, expand: list[m.BackupServerReplicationVmJobExpand] | None = None) -> m.Envelope[m.BackupServerReplicationVmJob]:
         """Get VM Replication Job
 
@@ -1723,6 +1909,28 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/jobs/replicationVmJobs/objects (API 3.5.1+)"""
     async def get_backup_server_replication_vm_jobs_objects_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerVmJobObject]:
         """Every page of get_backup_server_replication_vm_jobs_objects_by_server, concatenated."""
+    async def get_backup_server_security_role(self, backup_server_uid: str, role_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServerSecurityRole]:
+        """Get Security Role on Backup Server
+
+        GET /infrastructure/backupServers/{backupServerUid}/security/roles/{roleUid} (API 3.8+)"""
+    async def get_backup_server_security_roles_by_server(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityRole]]:
+        """Get All Security Roles Configured on Backup Server
+
+        GET /infrastructure/backupServers/{backupServerUid}/security/roles (API 3.8+)"""
+    async def get_backup_server_security_roles_by_server_all(self, backup_server_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSecurityRole]:
+        """Every page of get_backup_server_security_roles_by_server, concatenated."""
+    async def get_backup_server_security_trustee_role_assignments(self, trustee_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityRoleAssignment]]:
+        """Get All Security Roles Assigned to Trustee
+
+        GET /infrastructure/backupServerSecurity/trustees/{trusteeUid}/roleAssignments (API 3.8+)"""
+    async def get_backup_server_security_trustee_role_assignments_all(self, trustee_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSecurityRoleAssignment]:
+        """Every page of get_backup_server_security_trustee_role_assignments, concatenated."""
+    async def get_backup_server_security_trustees(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSecurityTrustee]]:
+        """Get All Backup Server Security Trustees
+
+        GET /infrastructure/backupServerSecurity/trustees (API 3.8+)"""
+    async def get_backup_server_security_trustees_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSecurityTrustee]:
+        """Every page of get_backup_server_security_trustees, concatenated."""
     async def get_backup_server_simple_backup_copy_job(self, job_uid: str, *, select: Any | None = None) -> m.Envelope[m.BackupServerSimpleBackupCopyJob]:
         """Get Immediate Backup Copy Job
 
@@ -1757,6 +1965,26 @@ class Api:
         GET /infrastructure/backupServers/{backupServerUid}/jobs/simpleBackupCopyJobs/objects (API 3.5.1+, removed after 3.6.2)"""
     async def get_backup_server_simple_backup_copy_jobs_linked_job_objects_by_server_all(self, backup_server_uid: str, *, filter_: Any | None = None, sort: Any | None = None, select: Any | None = None) -> list[m.BackupServerJobLinkedJobObject]:
         """Every page of get_backup_server_simple_backup_copy_jobs_linked_job_objects_by_server, concatenated."""
+    async def get_backup_server_sure_backup_job(self, job_uid: str, *, expand: list[m.BackupServerSureBackupJobExpand] | None = None, select: str | None = None) -> m.Envelope[m.BackupServerSureBackupJob]:
+        """Get SureBackup Job
+
+        GET /infrastructure/backupServers/jobs/sureBackupJobs/{jobUid} (API 3.8+)"""
+    async def get_backup_server_sure_backup_jobs(self, *, expand: list[m.BackupServerSureBackupJobExpand] | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSureBackupJob]]:
+        """Get All SureBackup Jobs
+
+        GET /infrastructure/backupServers/jobs/sureBackupJobs (API 3.8+)"""
+    async def get_backup_server_sure_backup_jobs_all(self, *, expand: list[m.BackupServerSureBackupJobExpand] | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSureBackupJob]:
+        """Every page of get_backup_server_sure_backup_jobs, concatenated."""
+    async def get_backup_server_sure_backup_jobs_by_server(self, backup_server_uid: str, *, expand: list[m.BackupServerSureBackupJobExpand] | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.BackupServerSureBackupJob]]:
+        """Get All SureBackup Jobs Configured on Backup Server
+
+        GET /infrastructure/backupServers/{backupServerUid}/jobs/sureBackupJobs (API 3.8+)"""
+    async def get_backup_server_sure_backup_jobs_by_server_all(self, backup_server_uid: str, *, expand: list[m.BackupServerSureBackupJobExpand] | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.BackupServerSureBackupJob]:
+        """Every page of get_backup_server_sure_backup_jobs_by_server, concatenated."""
+    async def get_backup_server_veeam_vault_archive_repository(self, backup_server_uid: str, repository_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultArchiveRepository]:
+        """Get Veeam Data Cloud Vault Archive Backup Repository
+
+        GET /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/veeamVaultArchive (API 3.8+)"""
     async def get_backup_server_veeam_vault_repository(self, backup_server_uid: str, repository_uid: str, *, expand: list[m.BackupServerVeeamVaultRepositoryExpand] | None = None, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultRepository]:
         """Get Veeam Data Cloud Vault Backup Repository
 
@@ -1877,6 +2105,12 @@ class Api:
         """Get Cloud Gateway
 
         GET /infrastructure/sites/cloudgateways/{gatewayUid} (API 3.5.1+)"""
+    async def get_cloud_gateway_hosts_by_site(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudGatewayHost]]:
+        """Get All Servers Available for Cloud Gateway Role on Site
+
+        GET /infrastructure/sites/{siteUid}/cloudgateways/hosts (API 3.8+)"""
+    async def get_cloud_gateway_hosts_by_site_all(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.CloudGatewayHost]:
+        """Every page of get_cloud_gateway_hosts_by_site, concatenated."""
     async def get_cloud_gateway_pool(self, instance_uid: str, *, select: str | None = None) -> m.Envelope[m.CloudGatewayPool]:
         """Get Cloud Gateway Pool
 
@@ -1917,6 +2151,22 @@ class Api:
         GET /infrastructure/sites/{siteUid}/cloudgateways (API 3.5.1+)"""
     async def get_cloud_gateways_by_site_all(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.CloudGateway]:
         """Every page of get_cloud_gateways_by_site, concatenated."""
+    async def get_cloud_public_ip(self, public_ip_uid: str, *, select: str | None = None) -> m.Envelope[m.CloudPublicIpAddress]:
+        """Get Cloud Public IP Address
+
+        GET /infrastructure/sites/cloudPublicIps/{publicIpUid} (API 3.8+)"""
+    async def get_cloud_public_ips(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudPublicIpAddress]]:
+        """Get All Cloud Public IP Addresses
+
+        GET /infrastructure/sites/cloudPublicIps (API 3.8+)"""
+    async def get_cloud_public_ips_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.CloudPublicIpAddress]:
+        """Every page of get_cloud_public_ips, concatenated."""
+    async def get_cloud_public_ips_by_site(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudPublicIpAddress]]:
+        """Get All Cloud Public IP Addresses Configured on Site
+
+        GET /infrastructure/sites/{siteUid}/cloudPublicIps (API 3.8+)"""
+    async def get_cloud_public_ips_by_site_all(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.CloudPublicIpAddress]:
+        """Every page of get_cloud_public_ips_by_site, concatenated."""
     async def get_cloud_tenants_products(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudTenantProductVersionInfo]]:
         """Get Tenant Veeam Products
 
@@ -1935,6 +2185,12 @@ class Api:
         GET /organizations/companies (API 3.5.1+)"""
     async def get_companies_all(self, *, expand: list[m.CompanyExpand] | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.Company]:
         """Every page of get_companies, concatenated."""
+    async def get_companies_aggregated_license_usage(self, from_date: str, to_date: str, *, organization_uid: str | None = None, include_child_companies: bool | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.OrganizationAggregatedLicenseUsage]]:
+        """Get License Usage by All Companies
+
+        GET /organizations/companies/usage/licenses (API 3.8+)"""
+    async def get_companies_aggregated_license_usage_all(self, from_date: str, to_date: str, *, organization_uid: str | None = None, include_child_companies: bool | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.OrganizationAggregatedLicenseUsage]:
+        """Every page of get_companies_aggregated_license_usage, concatenated."""
     async def get_companies_aggregated_usage(self, *, from_date: str | None = None, to_date: str | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.LocationAggregatedUsage]]:
         """Get Services Usage by All Companies
 
@@ -2204,6 +2460,14 @@ class Api:
         """Get Current User
 
         GET /users/me (API 3.5.1+)"""
+    async def get_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
+        """Get Custom Email Template
+
+        GET /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
+    async def get_custom_email_templates(self, *, organization_uid: str | None = None, email_type: str | None = None, scope: str | None = None, select: str | None = None) -> m.Envelope[list[m.CustomEmailTemplate]]:
+        """Get All Custom Email Templates
+
+        GET /organizations/configuration/notification/emailTemplates (API 3.8+)"""
     async def get_custom_welcome_email_template(self, organization_uid: str, organization_type: str, *, select: str | None = None) -> m.Envelope[m.CustomWelcomeEmailTemplate]:
         """Get Custom Settings of Organization Email Notifications
 
@@ -2212,6 +2476,26 @@ class Api:
         """Get All Custom Settings of Email Notification
 
         GET /organizations/configuration/notification/welcomeEmails (API 3.5.1+)"""
+    async def get_dcp_configuration(self, *, select: str | None = None) -> m.Envelope[m.DcpConfiguration]:
+        """Get Veeam DataAI Command Platform Plugin Configuration Status
+
+        GET /dcp/configuration (API 3.8+)"""
+    async def get_dcp_onboarding_info(self, *, select: str | None = None) -> m.Envelope[m.DcpOnboardingInfo]:
+        """Get Veeam DataAI Command Platform Onboarding Data
+
+        GET /dcp/onboardingInfo (API 3.8+)"""
+    async def get_dcp_organization(self, dcp_organization_id: str, *, select: str | None = None) -> m.Envelope[m.DcpOrganization]:
+        """Get Veeam DataAI Command Platform Organization
+
+        GET /dcp/organizations/{dcpOrganizationId} (API 3.8+)"""
+    async def get_dcp_organizations(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> m.Envelope[list[m.DcpOrganization]]:
+        """Get All Veeam DataAI Command Platform Organizations
+
+        GET /dcp/organizations (API 3.8+)"""
+    async def get_dcp_registration_info(self, *, select: str | None = None) -> m.Envelope[m.DcpRegistrationInfo]:
+        """Get Veeam DataAI Command Platform Registration Data
+
+        GET /dcp/registration (API 3.8+)"""
     async def get_default_mount_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[list[m.MountServer]]:
         """Get All Default Mount Servers Managed by Veeam Backup & Replication Server
 
@@ -2268,10 +2552,30 @@ class Api:
         """Get Permissions of Veeam Service Provider Console Entity
 
         GET /permissions/{entityUid} (API 3.6+)"""
+    async def get_generated_report(self, report_uid: str, *, select: str | None = None) -> m.Envelope[m.GeneratedReport]:
+        """Get Generated Report
+
+        GET /reports/{reportUid} (API 3.8+)"""
+    async def get_generated_reports(self, *, from_date: str | None = None, to_date: str | None = None, company_uid: str | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.GeneratedReport]]:
+        """Get All Generated Reports
+
+        GET /reports (API 3.8+)"""
+    async def get_generated_reports_all(self, *, from_date: str | None = None, to_date: str | None = None, company_uid: str | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.GeneratedReport]:
+        """Every page of get_generated_reports, concatenated."""
     async def get_hosted_agent_linux(self, management_agent_uid: str, *, select: str | None = None) -> m.Envelope[m.HostedAgentLinuxSaveParams]:
         """Get Management Agent Deployment Parameters for Hosted Linux Computers
 
         GET /infrastructure/managementAgents/{managementAgentUid}/hosted/linux (API 3.6+)"""
+    async def get_hosted_backup_server(self, management_agent_uid: str, *, select: str | None = None) -> m.Envelope[m.HostedBackupServer]:
+        """Get Hosted Veeam Backup & Replication Server
+
+        GET /infrastructure/backupServers/hosted/{managementAgentUid} (API 3.8+)"""
+    async def get_hosted_backup_servers(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.HostedBackupServer]]:
+        """Get All Hosted Veeam Backup & Replication Servers
+
+        GET /infrastructure/backupServers/hosted (API 3.8+)"""
+    async def get_hosted_backup_servers_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.HostedBackupServer]:
+        """Every page of get_hosted_backup_servers, concatenated."""
     async def get_hosted_clustered_agent_linux(self, clustered_agent_uid: str, *, select: str | None = None) -> m.Envelope[m.HostedAgentLinuxSaveParams]:
         """Get Clustered Management Agent Deployment Parameters for Hosted Linux Computers
 
@@ -2279,7 +2583,7 @@ class Api:
     async def get_identity_provider(self, organization_uid: str, identity_provider_name: str, *, select: str | None = None) -> m.Envelope[m.IdentityProviderSettings]:
         """Get Organization Identity Provider
 
-        GET /organizations/{organizationUid}/identityProviders/{identityProviderName} (API 3.5.1+)"""
+        GET /organizations/{organizationUid}/identityProviders/{identityProviderName} (API 3.5.1+, removed after 3.7)"""
     async def get_identity_provider_rule(self, organization_uid: str, identity_provider_name: str, rule_uid: str, *, select: str | None = None) -> m.Envelope[m.IdentityProviderRoleMappingRule]:
         """Get Organization Identity Provider Mapping Rule
 
@@ -2290,11 +2594,11 @@ class Api:
         GET /organizations/{organizationUid}/identityProviders/{identityProviderName}/rules (API 3.5.1+)"""
     async def get_identity_provider_rules_all(self, organization_uid: str, identity_provider_name: str, *, expand: list[m.IdentityProviderRoleMappingRuleExpand] | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.IdentityProviderRoleMappingRule]:
         """Every page of get_identity_provider_rules, concatenated."""
-    async def get_identity_providers(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.IdentityProviderSettings]]:
+    async def get_identity_providers(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.IdentityProviderSettingsBase]]:
         """Get All Identity Providers
 
         GET /organizations/identityProviders (API 3.5.1+)"""
-    async def get_identity_providers_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.IdentityProviderSettings]:
+    async def get_identity_providers_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.IdentityProviderSettingsBase]:
         """Every page of get_identity_providers, concatenated."""
     async def get_invoice(self, invoice_uid: str, *, select: str | None = None) -> m.Envelope[m.Invoice]:
         """Get Invoice
@@ -2509,6 +2813,12 @@ class Api:
         """Get Backup Policy for Mac Computers
 
         GET /configuration/backupPolicies/mac/{policyUid} (API 3.6+)"""
+    async def get_malware_events(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.MalwareEvent]]:
+        """Get All Malware Detection Events
+
+        GET /protectedWorkloads/malwareEvents (API 3.8+)"""
+    async def get_malware_events_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.MalwareEvent]:
+        """Every page of get_malware_events, concatenated."""
     async def get_management_agent(self, management_agent_uid: str, *, select: str | None = None) -> m.Envelope[m.ManagementAgent]:
         """Get Management Agent
 
@@ -2541,6 +2851,16 @@ class Api:
         """Get All Mount Servers Managed by Veeam Backup & Replication Server
 
         GET /infrastructure/backupServers/{backupServerUid}/mountServers (API 3.6.2+)"""
+    async def get_oidc_identity_provider(self, organization_uid: str, identity_provider_name: str, *, select: str | None = None) -> m.Envelope[m.OidcIdentityProviderSettings]:
+        """Get Organization OpenID Connect Identity Provider
+
+        GET /organizations/{organizationUid}/identityProviders/oidc/{identityProviderName} (API 3.8+)"""
+    async def get_oidc_identity_providers(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.OidcIdentityProviderSettings]]:
+        """Get All OpenID Connect Identity Providers
+
+        GET /organizations/identityProviders/oidc (API 3.8+)"""
+    async def get_oidc_identity_providers_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.OidcIdentityProviderSettings]:
+        """Every page of get_oidc_identity_providers, concatenated."""
     async def get_org_container(self, container_uid: str, *, select: str | None = None) -> m.Envelope[m.OrgContainer]:
         """Get Container
 
@@ -2575,11 +2895,11 @@ class Api:
         """Get Organization Branding Settings
 
         GET /organizations/{organizationUid}/configuration/branding (API 3.5.1+)"""
-    async def get_organization_identity_providers(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.IdentityProviderSettings]]:
+    async def get_organization_identity_providers(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.IdentityProviderSettingsBase]]:
         """Get All Identity Providers of Organization
 
         GET /organizations/{organizationUid}/identityProviders (API 3.5.1+)"""
-    async def get_organization_identity_providers_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.IdentityProviderSettings]:
+    async def get_organization_identity_providers_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.IdentityProviderSettingsBase]:
         """Every page of get_organization_identity_providers, concatenated."""
     async def get_organization_identity_providers_rules(self, organization_uid: str, *, expand: list[m.IdentityProviderRoleMappingRuleExpand] | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.IdentityProviderRoleMappingRule]]:
         """Get Mapping Rules of All Organization Identity Providers
@@ -2595,10 +2915,22 @@ class Api:
         """Get Organization Notification Settings
 
         GET /organizations/{organizationUid}/configuration/notification (API 3.5.1+)"""
+    async def get_organization_oidc_identity_providers(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.OidcIdentityProviderSettings]]:
+        """Get All OpenID Connect Identity Providers of Organization
+
+        GET /organizations/{organizationUid}/identityProviders/oidc (API 3.8+)"""
+    async def get_organization_oidc_identity_providers_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.OidcIdentityProviderSettings]:
+        """Every page of get_organization_oidc_identity_providers, concatenated."""
     async def get_organization_policy_settings(self, organization_uid: str, *, select: str | None = None) -> m.Envelope[m.PolicySettings]:
         """Get Organization Policy Settings
 
         GET /organizations/{organizationUid}/configuration/policy (API 3.5.1+)"""
+    async def get_organization_saml2_identity_providers(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.Saml2IdentityProviderSettings]]:
+        """Get All SAML 2.0 Identity Providers of Organization
+
+        GET /organizations/{organizationUid}/identityProviders/saml2 (API 3.8+)"""
+    async def get_organization_saml2_identity_providers_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.Saml2IdentityProviderSettings]:
+        """Every page of get_organization_saml2_identity_providers, concatenated."""
     async def get_organizations(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.Organization]]:
         """Get All Organizations
 
@@ -2855,6 +3187,18 @@ class Api:
         GET /protectedWorkloads/virtualMachines (API 3.5.1+)"""
     async def get_protected_virtual_machines_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.ProtectedVirtualMachine]:
         """Every page of get_protected_virtual_machines, concatenated."""
+    async def get_protected_virtual_machines_backup_restore_points(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.ProtectedVirtualMachineBackupRestorePoint]]:
+        """Get All Backup Restore Points of Protected VMs
+
+        GET /protectedWorkloads/virtualMachines/backupRestorePoints (API 3.8+)"""
+    async def get_protected_virtual_machines_backup_restore_points_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.ProtectedVirtualMachineBackupRestorePoint]:
+        """Every page of get_protected_virtual_machines_backup_restore_points, concatenated."""
+    async def get_protected_virtual_machines_cdp_replicas(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.ProtectedVirtualMachineCdpReplica]]:
+        """Get All CDP Replicas of Protected VMs
+
+        GET /protectedWorkloads/virtualMachines/cdpReplicas (API 3.8+)"""
+    async def get_protected_virtual_machines_cdp_replicas_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.ProtectedVirtualMachineCdpReplica]:
+        """Every page of get_protected_virtual_machines_cdp_replicas, concatenated."""
     async def get_protected_virtual_machines_latest_restore_points(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.ProtectedVirtualMachineBackupRestorePoint]]:
         """Get All Latest Restore Points of Protected VMs
 
@@ -2912,7 +3256,7 @@ class Api:
 
         GET /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/{applianceUid} (API 3.5.1+)"""
     async def get_public_cloud_aws_backup_server_ip_addresses(self, site_uid: str, *, select: str | None = None) -> m.Envelope[m.PublicCloudBackupServerPublicAddress]:
-        """Get Veeam Cloud Connect Site IP Adresses
+        """Get Veeam Cloud Connect Site IP Addresses
 
         GET /infrastructure/sites/{siteUid}/publicCloud/aws/backupServerIpAddresses (API 3.5.1+)"""
     async def get_public_cloud_aws_data_centers(self, site_uid: str, region_id: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.PublicCloudAwsDataCenter]]:
@@ -3122,7 +3466,7 @@ class Api:
     async def get_public_cloud_google_availability_zones_all(self, site_uid: str, account_uid: str, data_center_id: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.PublicCloudGoogleAvailabilityZone]:
         """Every page of get_public_cloud_google_availability_zones, concatenated."""
     async def get_public_cloud_google_backup_server_ip_addresses(self, site_uid: str, *, select: str | None = None) -> m.Envelope[m.PublicCloudBackupServerPublicAddress]:
-        """Get Veeam Cloud Connect Site IP Adresses in Google Cloud
+        """Get Veeam Cloud Connect Site IP Addresses in Google Cloud
 
         GET /infrastructure/sites/{siteUid}/publicCloud/google/backupServerIpAddresses (API 3.5.1+)"""
     async def get_public_cloud_google_data_centers(self, site_uid: str, account_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.PublicCloudGoogleDataCenter]]:
@@ -3299,12 +3643,20 @@ class Api:
         GET /pulse/tenants (API 3.5.1+)"""
     async def get_pulse_tenants_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.PulseTenant]:
         """Every page of get_pulse_tenants, concatenated."""
-    async def get_pulse_vdc_monthly_usages(self, *, from_: str | None = None, to: str | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.PulseVdcMonthlyUsagePeriod]]:
+    async def get_pulse_vdc_monthly_usages(self, *, from_: str | None = None, to: str | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None, expand: list[m.PulseVdcMonthlyUsagePeriodExpand] | None = None) -> m.Envelope[list[m.PulseVdcMonthlyUsagePeriod]]:
         """Get Monthly VDC Usage
 
         GET /pulse/monthlyUsages (API 3.7+)"""
-    async def get_pulse_vdc_monthly_usages_all(self, *, from_: str | None = None, to: str | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.PulseVdcMonthlyUsagePeriod]:
+    async def get_pulse_vdc_monthly_usages_all(self, *, from_: str | None = None, to: str | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None, expand: list[m.PulseVdcMonthlyUsagePeriodExpand] | None = None) -> list[m.PulseVdcMonthlyUsagePeriod]:
         """Every page of get_pulse_vdc_monthly_usages, concatenated."""
+    async def get_registered_dcp_backup_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServer]:
+        """Get Veeam Backup & Replication Server Registered in Veeam Data Cloud Through Veeam DataAI Command Platform
+
+        GET /dcp/registeredBackupServers/{backupServerUid} (API 3.8+)"""
+    async def get_registered_dcp_backup_servers(self, *, select: str | None = None) -> m.Envelope[list[m.BackupServer]]:
+        """Get All Veeam Backup & Replication Servers Registered in Veeam Data Cloud Through Veeam DataAI Command Platform
+
+        GET /dcp/registeredBackupServers (API 3.8+)"""
     async def get_registered_vdc_vault_backup_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServer]:
         """Get Veeam Backup & Replication Server Registered in Veeam Data Cloud Vault
 
@@ -3317,6 +3669,16 @@ class Api:
         """Get Clustered Management Agent Deployment Parameters for Remote Linux Computers
 
         GET /infrastructure/clusteredAgents/{clusteredAgentUid}/remote/linux (API 3.7+)"""
+    async def get_report_configuration(self, configuration_id: int, *, select: str | None = None) -> m.Envelope[m.ReportConfiguration]:
+        """Get Report Configuration
+
+        GET /reports/configurations/{configurationId} (API 3.8+)"""
+    async def get_report_configurations(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.ReportConfiguration]]:
+        """Get All Report Configurations
+
+        GET /reports/configurations (API 3.8+)"""
+    async def get_report_configurations_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.ReportConfiguration]:
+        """Every page of get_report_configurations, concatenated."""
     async def get_reseller(self, reseller_uid: str, *, select: str | None = None) -> m.Envelope[m.Reseller]:
         """Get Reseller
 
@@ -3489,10 +3851,20 @@ class Api:
         GET /organizations/resellers/hostedResources/vbr (API 3.6+)"""
     async def get_resellers_vbr_resources_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.ResellerVbrResource]:
         """Every page of get_resellers_vbr_resources, concatenated."""
+    async def get_saml2_identity_provider(self, organization_uid: str, identity_provider_name: str, *, select: str | None = None) -> m.Envelope[m.Saml2IdentityProviderSettings]:
+        """Get Organization SAML 2.0 Identity Provider
+
+        GET /organizations/{organizationUid}/identityProviders/saml2/{identityProviderName} (API 3.8+)"""
     async def get_saml2_identity_provider_client_metadata(self, organization_uid: str, identity_provider_name: str) -> _t.Any:
         """Get Metadata for Organization Identity Provider.
 
         GET /organizations/{organizationUid}/identityProviders/saml2/{identityProviderName}/metadata (API 3.5.1+)"""
+    async def get_saml2_identity_providers(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.Saml2IdentityProviderSettings]]:
+        """Get All SAML 2.0 Identity Providers
+
+        GET /organizations/identityProviders/saml2 (API 3.8+)"""
+    async def get_saml2_identity_providers_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.Saml2IdentityProviderSettings]:
+        """Every page of get_saml2_identity_providers, concatenated."""
     async def get_scheduled_deployment_task_for_agent(self, management_agent_uid: str, task_uid: str, *, select: str | None = None) -> m.Envelope[m.ScheduledManagementAgentDeploymentTask]:
         """Get Management Agent Scheduled Deployment Task
 
@@ -3633,6 +4005,10 @@ class Api:
         GET /subscriptionPlans (API 3.5.1+)"""
     async def get_subscription_plans_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.SubscriptionPlan]:
         """Every page of get_subscription_plans, concatenated."""
+    async def get_syslog_target(self, syslog_target_id: str, *, select: str | None = None) -> m.Envelope[m.SyslogTarget]:
+        """Get Syslog Target
+
+        GET /configuration/syslogTargets/{syslogTargetId} (API 3.8+)"""
     async def get_syslog_targets(self, *, select: str | None = None) -> m.Envelope[list[m.SyslogTarget]]:
         """Get Syslog Targets
 
@@ -3657,6 +4033,10 @@ class Api:
         GET /infrastructure/sites/tenants/{tenantUid}/backupResources/usage (API 3.6+)"""
     async def get_tenant_backup_resources_usage_all(self, tenant_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.TenantBackupResourceUsage]:
         """Every page of get_tenant_backup_resources_usage, concatenated."""
+    async def get_tenant_license_usage(self, tenant_uid: str, *, select: str | None = None) -> m.Envelope[m.TenantLicenseUsage]:
+        """Get Tenant License Usage
+
+        GET /infrastructure/sites/tenants/{tenantUid}/licenseUsage (API 3.8+)"""
     async def get_tenant_replication_resource_hardware_plan(self, tenant_uid: str, hardware_plan_uid: str, *, select: str | None = None) -> m.Envelope[m.TenantReplicationResourceHardwarePlan]:
         """Get Tenant Hardware Plan
 
@@ -3727,6 +4107,12 @@ class Api:
         GET /infrastructure/sites/tenants/backupResources/usage (API 3.6+)"""
     async def get_tenants_backup_resources_usages_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.TenantBackupResourceUsage]:
         """Every page of get_tenants_backup_resources_usages, concatenated."""
+    async def get_tenants_by_backup_hardware_plan(self, hardware_plan_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudTenant]]:
+        """Get All Tenants Subscribed to Hardware Plan
+
+        GET /infrastructure/sites/hardwarePlans/{hardwarePlanUid}/tenants (API 3.8+)"""
+    async def get_tenants_by_backup_hardware_plan_all(self, hardware_plan_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.CloudTenant]:
+        """Every page of get_tenants_by_backup_hardware_plan, concatenated."""
     async def get_tenants_by_site(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.CloudTenant]]:
         """Get All Tenants Registered on Site
 
@@ -3833,6 +4219,12 @@ class Api:
         GET /organizations/{organizationUid}/users (API 3.5.1+)"""
     async def get_users_by_organization_all(self, organization_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.User]:
         """Every page of get_users_by_organization, concatenated."""
+    async def get_v_app_backup_restore_points(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.VAppBackupRestorePoint]]:
+        """Get All vApp Backup Restore Points
+
+        GET /protectedWorkloads/vApps/backupRestorePoints (API 3.8+)"""
+    async def get_v_app_backup_restore_points_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.VAppBackupRestorePoint]:
+        """Every page of get_v_app_backup_restore_points, concatenated."""
     async def get_v_one_server(self, v_one_server_uid: str, *, select: str | None = None) -> m.Envelope[m.VOneServer]:
         """Get Connected Veeam ONE Server
 
@@ -4171,6 +4563,22 @@ class Api:
         """Get All Veeam Data Cloud Vault Tenants
 
         GET /vdcVault/tenants (API 3.6.2+)"""
+    async def get_vlan_configuration(self, vlan_uid: str, *, select: str | None = None) -> m.Envelope[m.VlanConfiguration]:
+        """Get VLAN Configuration
+
+        GET /infrastructure/sites/vlanConfigurations/{vlanUid} (API 3.8+)"""
+    async def get_vlan_configurations(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.VlanConfiguration]]:
+        """Get All VLAN Configurations
+
+        GET /infrastructure/sites/vlanConfigurations (API 3.8+)"""
+    async def get_vlan_configurations_all(self, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.VlanConfiguration]:
+        """Every page of get_vlan_configurations, concatenated."""
+    async def get_vlan_configurations_by_site(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.VlanConfiguration]]:
+        """Get All VLAN Configurations on Site
+
+        GET /infrastructure/sites/{siteUid}/vlanConfigurations (API 3.8+)"""
+    async def get_vlan_configurations_by_site_all(self, site_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.VlanConfiguration]:
+        """Every page of get_vlan_configurations_by_site, concatenated."""
     async def get_webhook(self, webhook_uid: str, *, select: str | None = None) -> m.Envelope[m.WebhookConfiguration]:
         """Get Webhook
 
@@ -4270,7 +4678,7 @@ class Api:
     async def install_backup_server_license(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServerLicense]:
         """Install Veeam Backup & Replication License
 
-        PUT /licensing/backupServers/{backupServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PUT /licensing/backupServers/{backupServerUid} (API 3.5.1+)"""
     async def install_backup_server_on_discovery_computer(self, computer_uid: str, body: m.VbrDeploymentConfigurationWithCredentials, *, select: str | None = None) -> m.Envelope[str]:
         """Install Veeam Backup & Replication on Discovered Computer
 
@@ -4286,7 +4694,7 @@ class Api:
     async def install_console_license(self, *, select: str | None = None) -> m.Envelope[m.ConsoleLicense]:
         """Install Veeam Service Provider Console License
 
-        PUT /licensing/console (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PUT /licensing/console (API 3.5.1+)"""
     async def install_linux_backup_agent_on_discovery_computer(self, computer_uid: str, body: m.LinuxDeploymentConfiguration, *, select: str | None = None) -> m.Envelope[str | None]:
         """Install Backup Agent on Discovered Linux Computer
 
@@ -4302,11 +4710,11 @@ class Api:
     async def install_site_license(self, site_uid: str, *, select: str | None = None) -> m.Envelope[m.SiteLicense]:
         """Install Site License
 
-        PUT /licensing/sites/{siteUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PUT /licensing/sites/{siteUid} (API 3.5.1+)"""
     async def install_v_one_server_license(self, v_one_server_uid: str, *, select: str | None = None) -> m.Envelope[m.VOneServerLicense]:
         """Install Veeam One License
 
-        PUT /licensing/voneServers/{vOneServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PUT /licensing/voneServers/{vOneServerUid} (API 3.5.1+)"""
     async def install_v_one_server_on_discovery_computer(self, computer_uid: str, body: m.VOneDeploymentConfigurationWithCredentials, *, select: str | None = None) -> m.Envelope[str]:
         """Install Veeam ONE on Discovered Computer
 
@@ -4314,67 +4722,91 @@ class Api:
     async def install_vb365_server_license(self, vb365_server_uid: str, *, select: str | None = None) -> m.Envelope[m.Vb365ServerLicense]:
         """Install Veeam Backup for Microsoft 365 License
 
-        PUT /licensing/vb365Servers/{vb365ServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PUT /licensing/vb365Servers/{vb365ServerUid} (API 3.5.1+)"""
+    async def migrate_backup_server_instant_recovery_session(self, session_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Migrate Instant Recovery Session to Production
+
+        POST /infrastructure/backupServers/instantRecoverySessions/{sessionUid}/migrate (API 3.8+)"""
     async def patch_backup_agent(self, backup_agent_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupAgent]:
         """Modify Backup Agent
 
         PATCH /infrastructure/backupAgents/{backupAgentUid} (API 3.5.1+)"""
-    async def patch_backup_agent_settings(self, backup_agent_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupAgentSettings]:
+    async def patch_backup_agent_settings(self, backup_agent_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupAgentSettings]:
         """Modify Veeam Agent for Microsoft Windows Settings
 
-        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/settings (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_failover_plan(self, plan_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupFailoverPlan]:
+        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/settings (API 3.5.1+)"""
+    async def patch_backup_failover_plan(self, plan_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupFailoverPlan]:
         """Modify Failover Plan
 
-        PATCH /infrastructure/backupServers/failoverplans/{planUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_policy(self, policy_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupPolicy]:
+        PATCH /infrastructure/backupServers/failoverplans/{planUid} (API 3.5.1+)"""
+    async def patch_backup_hardware_plan(self, instance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupHardwarePlan]:
+        """Modify Hardware Plan
+
+        PATCH /infrastructure/sites/hardwarePlans/{instanceUid} (API 3.8+)"""
+    async def patch_backup_policy(self, policy_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupPolicy]:
         """Modify Backup Policy
 
-        PATCH /configuration/backupPolicies/{policyUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /configuration/backupPolicies/{policyUid} (API 3.5.1+)"""
     async def patch_backup_server(self, backup_server_uid: str, body: m.VbrPatchConfiguration, *, select: str | None = None) -> m.Envelope[str]:
         """Patch Veeam Backup & Replication on Server
 
         POST /infrastructure/backupServers/{backupServerUid}/patch (API 3.5.1+)"""
-    async def patch_backup_server_backup_vm_v_sphere_job_configuration(self, job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerBackupJobConfiguration]:
+    async def patch_backup_server_backup_vm_v_sphere_job_configuration(self, job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerBackupJobConfiguration]:
         """Modify VMware vSphere VM Backup Job Configuration
 
-        PATCH /infrastructure/backupServers/jobs/backupVmJobs/vSphere/{jobUid}/configuration (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_server_backup_vm_vcd_job_configuration(self, job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerCloudDirectorBackupJobConfiguration]:
+        PATCH /infrastructure/backupServers/jobs/backupVmJobs/vSphere/{jobUid}/configuration (API 3.5.1+)"""
+    async def patch_backup_server_backup_vm_vcd_job_configuration(self, job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerCloudDirectorBackupJobConfiguration]:
         """Modify VMware Cloud Director VM Backup Job Configuration
 
-        PATCH /infrastructure/backupServers/jobs/backupVmJobs/vcd/{jobUid}/configuration (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_server_job(self, job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerJob]:
+        PATCH /infrastructure/backupServers/jobs/backupVmJobs/vcd/{jobUid}/configuration (API 3.5.1+)"""
+    async def patch_backup_server_job(self, job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerJob]:
         """Modify Job
 
-        PATCH /infrastructure/backupServers/jobs/{jobUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_server_license(self, backup_server_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerLicense]:
+        PATCH /infrastructure/backupServers/jobs/{jobUid} (API 3.5.1+)"""
+    async def patch_backup_server_license(self, backup_server_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerLicense]:
         """Modify Veeam Backup & Replication License
 
-        PATCH /licensing/backupServers/{backupServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_backup_server_veeam_vault_repository(self, backup_server_uid: str, repository_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerVeeamVaultRepository]:
+        PATCH /licensing/backupServers/{backupServerUid} (API 3.5.1+)"""
+    async def patch_backup_server_security_role(self, backup_server_uid: str, role_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerSecurityRole]:
+        """Modify Security Role on Backup Server
+
+        PATCH /infrastructure/backupServers/{backupServerUid}/security/roles/{roleUid} (API 3.8+)"""
+    async def patch_backup_server_veeam_vault_archive_repository(self, backup_server_uid: str, repository_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultArchiveRepository]:
+        """Modify Veeam Data Cloud Vault Archive Backup Repository
+
+        PATCH /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/veeamVaultArchive (API 3.8+)"""
+    async def patch_backup_server_veeam_vault_repository(self, backup_server_uid: str, repository_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerVeeamVaultRepository]:
         """Modify Veeam Data Cloud Vault Backup Repository
 
-        PATCH /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/veeamVault (API 3.6.2+); body: API 3.6.2 only"""
-    async def patch_backup_server_win_local_repository(self, backup_server_uid: str, repository_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BackupServerWinLocalRepository]:
+        PATCH /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/veeamVault (API 3.6.2+)"""
+    async def patch_backup_server_win_local_repository(self, backup_server_uid: str, repository_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BackupServerWinLocalRepository]:
         """Modify Windows Local Backup Repository
 
-        PATCH /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/winLocal (API 3.6.2+); body: API 3.6.2 only"""
-    async def patch_billing_settings(self, company_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BillingSettings]:
+        PATCH /infrastructure/backupServers/{backupServerUid}/repositories/{repositoryUid}/winLocal (API 3.6.2+)"""
+    async def patch_billing_settings(self, company_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BillingSettings]:
         """Modify Billing Settings of Company
 
-        PATCH /organizations/companies/{companyUid}/billing/settings/ (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_company(self, company_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Company]:
+        PATCH /organizations/companies/{companyUid}/billing/settings/ (API 3.5.1+)"""
+    async def patch_cloud_gateway(self, gateway_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CloudGateway]:
+        """Modify Cloud Gateway
+
+        PATCH /infrastructure/sites/cloudgateways/{gatewayUid} (API 3.8+)"""
+    async def patch_cloud_gateway_pool(self, instance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CloudGatewayPool]:
+        """Modify Cloud Gateway Pool
+
+        PATCH /infrastructure/sites/cloudgatewaypools/{instanceUid} (API 3.8+)"""
+    async def patch_company(self, company_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Company]:
         """Modify Company
 
-        PATCH /organizations/companies/{companyUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_company_hosted_vbr_backup_resource(self, company_uid: str, vbr_hosted_resource_uid: str, hosted_vbr_backup_resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CompanyHostedVbrBackupResource]:
+        PATCH /organizations/companies/{companyUid} (API 3.5.1+)"""
+    async def patch_company_hosted_vbr_backup_resource(self, company_uid: str, vbr_hosted_resource_uid: str, hosted_vbr_backup_resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CompanyHostedVbrBackupResource]:
         """Modify Company Hosted Repository Resource
 
-        PATCH /organizations/companies/{companyUid}/hostedResources/vbr/{vbrHostedResourceUid}/backupResources/{hostedVbrBackupResourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_company_hosted_vbr_resource(self, company_uid: str, vbr_hosted_resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CompanyHostedVbrResource]:
+        PATCH /organizations/companies/{companyUid}/hostedResources/vbr/{vbrHostedResourceUid}/backupResources/{hostedVbrBackupResourceUid} (API 3.5.1+)"""
+    async def patch_company_hosted_vbr_resource(self, company_uid: str, vbr_hosted_resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CompanyHostedVbrResource]:
         """Modify Company Hosted Server Resource
 
-        PATCH /organizations/companies/{companyUid}/hostedResources/vbr/{vbrHostedResourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /organizations/companies/{companyUid}/hostedResources/vbr/{vbrHostedResourceUid} (API 3.5.1+)"""
     async def patch_company_permissions(self, company_uid: str, body: m.JsonPatches, *, select: Any | None = None) -> m.Envelope[m.CompanyPermissions]:
         """Modify Company Permissions
 
@@ -4407,294 +4839,314 @@ class Api:
         """Modify Company Network Extension Appliance
 
         PATCH /organizations/companies/{companyUid}/sites/{siteUid}/vcdReplicationResources/networkExtensionAppliance/{applianceUid} (API 3.5.1+, removed after 3.5.1)"""
-    async def patch_company_vb365_backup_resource(self, company_uid: str, vb365_resource_uid: str, vb365_backup_resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CompanyVb365BackupResource]:
+    async def patch_company_vb365_backup_resource(self, company_uid: str, vb365_resource_uid: str, vb365_backup_resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CompanyVb365BackupResource]:
         """Modify Company Veeam Backup for Microsoft 365 Backup Resource
 
-        PATCH /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid}/backupResources/{vb365BackupResourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_company_vb365_resource(self, company_uid: str, vb365_resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CompanyVb365Resource]:
+        PATCH /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid}/backupResources/{vb365BackupResourceUid} (API 3.5.1+)"""
+    async def patch_company_vb365_resource(self, company_uid: str, vb365_resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CompanyVb365Resource]:
         """Modify Company Veeam Backup for Microsoft 365 Resource
 
-        PATCH /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_custom_welcome_email_template(self, organization_uid: str, organization_type: str, organization_scope: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CustomWelcomeEmailTemplate]:
+        PATCH /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid} (API 3.5.1+)"""
+    async def patch_custom_welcome_email_template(self, organization_uid: str, organization_type: str, organization_scope: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CustomWelcomeEmailTemplate]:
         """Modify Custom Settings of Organization Email Notifications
 
-        PATCH /organizations/{organizationUid}/configuration/notification/welcomeEmail (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.DiscoveryRule]:
+        PATCH /organizations/{organizationUid}/configuration/notification/welcomeEmail (API 3.5.1+)"""
+    async def patch_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.DiscoveryRule]:
         """Modify Discovery Rule
 
-        PATCH /discovery/rules/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_entity_permissions(self, entity_uid: str, entity_type: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.EntityPermissions]:
+        PATCH /discovery/rules/{ruleUid} (API 3.5.1+)"""
+    async def patch_entity_permissions(self, entity_uid: str, entity_type: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.EntityPermissions]:
         """Modify Veeam Service Provider Console Entity Permissions
 
-        PATCH /permissions/{entityUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_identity_provider(self, organization_uid: str, identity_provider_name: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.IdentityProviderSettings]:
+        PATCH /permissions/{entityUid} (API 3.6+)"""
+    async def patch_hosted_backup_server(self, management_agent_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.HostedBackupServer]:
+        """Modify Hosted Veeam Backup & Replication Server
+
+        PATCH /infrastructure/backupServers/hosted/{managementAgentUid} (API 3.8+)"""
+    async def patch_identity_provider(self, organization_uid: str, identity_provider_name: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.IdentityProviderSettings]:
         """Modify Organization Identity Provider
 
-        PATCH /organizations/{organizationUid}/identityProviders/{identityProviderName} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_identity_provider_rule(self, organization_uid: str, identity_provider_name: str, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.IdentityProviderRoleMappingRule]:
+        PATCH /organizations/{organizationUid}/identityProviders/{identityProviderName} (API 3.5.1+, removed after 3.7)"""
+    async def patch_identity_provider_rule(self, organization_uid: str, identity_provider_name: str, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.IdentityProviderRoleMappingRule]:
         """Modify Organization Identity Provider Mapping Rule
 
-        PATCH /organizations/{organizationUid}/identityProviders/{identityProviderName}/rules/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /organizations/{organizationUid}/identityProviders/{identityProviderName}/rules/{ruleUid} (API 3.5.1+)"""
     async def patch_label(self, label_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Label]:
         """Patch Label
 
         PATCH /labels/{labelUid} (API 3.7+)"""
-    async def patch_licensing_reports_settings(self, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.SingleLicenseReportSettings]:
+    async def patch_licensing_reports_settings(self, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.SingleLicenseReportSettings]:
         """Modify License Usage Report Settings
 
-        PATCH /licensing/reports/settings (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_linux_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LinuxCustomJobConfiguration]:
+        PATCH /licensing/reports/settings (API 3.5.1+)"""
+    async def patch_linux_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LinuxCustomJobConfiguration]:
         """Modify Configuration of Veeam Agent for Linux Job
 
-        PATCH /infrastructure/backupAgents/linux/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_linux_backup_policy(self, policy_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LinuxBackupPolicy]:
+        PATCH /infrastructure/backupAgents/linux/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.5.1+)"""
+    async def patch_linux_backup_policy(self, policy_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LinuxBackupPolicy]:
         """Modify Backup Policy for Linux Computers
 
-        PATCH /configuration/backupPolicies/linux/{policyUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_linux_custom_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LinuxCustomDiscoveryRule]:
+        PATCH /configuration/backupPolicies/linux/{policyUid} (API 3.5.1+)"""
+    async def patch_linux_custom_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LinuxCustomDiscoveryRule]:
         """Modify Import-Based Discovery Rule for Linux
 
-        PATCH /discovery/rules/linux/custom/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_linux_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LinuxDiscoveryRule]:
+        PATCH /discovery/rules/linux/custom/{ruleUid} (API 3.5.1+)"""
+    async def patch_linux_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LinuxDiscoveryRule]:
         """Modify Discovery Rule for Windows
 
-        PATCH /discovery/rules/linux/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_linux_network_based_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LinuxNetworkBasedDiscoveryRule]:
+        PATCH /discovery/rules/linux/{ruleUid} (API 3.5.1+)"""
+    async def patch_linux_network_based_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LinuxNetworkBasedDiscoveryRule]:
         """Modify Network-Based Discovery Rule for Linux
 
-        PATCH /discovery/rules/linux/networkBased/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_local_user_rule(self, win_principal_id: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.LocalUserRule]:
+        PATCH /discovery/rules/linux/networkBased/{ruleUid} (API 3.5.1+)"""
+    async def patch_local_user_rule(self, win_principal_id: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.LocalUserRule]:
         """Modify Administrator Portal User or Group
 
-        PATCH /users/serviceProvider/localUserRule/{winPrincipalId} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_location(self, location_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.OrganizationLocation]:
+        PATCH /users/serviceProvider/localUserRule/{winPrincipalId} (API 3.5.1+)"""
+    async def patch_location(self, location_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.OrganizationLocation]:
         """Modify Location
 
-        PATCH /organizations/locations/{locationUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_mac_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.MacCustomJobConfiguration]:
+        PATCH /organizations/locations/{locationUid} (API 3.5.1+)"""
+    async def patch_mac_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.MacCustomJobConfiguration]:
         """Modify Configuration of Veeam Agent for Mac Job
 
-        PATCH /infrastructure/backupAgents/mac/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_mac_backup_policy(self, policy_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.MacBackupPolicy]:
+        PATCH /infrastructure/backupAgents/mac/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.6+)"""
+    async def patch_mac_backup_policy(self, policy_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.MacBackupPolicy]:
         """Modify Backup Policy for Mac Computers
 
-        PATCH /configuration/backupPolicies/mac/{policyUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_management_agent(self, management_agent_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ManagementAgent]:
+        PATCH /configuration/backupPolicies/mac/{policyUid} (API 3.6+)"""
+    async def patch_management_agent(self, management_agent_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ManagementAgent]:
         """Modify Management Agent
 
-        PATCH /infrastructure/managementAgents/{managementAgentUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_org_container(self, container_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.OrgContainer]:
+        PATCH /infrastructure/managementAgents/{managementAgentUid} (API 3.5.1+)"""
+    async def patch_oidc_identity_provider(self, organization_uid: str, identity_provider_name: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.OidcIdentityProviderSettings]:
+        """Modify Organization OpenID Connect Identity Provider
+
+        PATCH /organizations/{organizationUid}/identityProviders/oidc/{identityProviderName} (API 3.8+)"""
+    async def patch_org_container(self, container_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.OrgContainer]:
         """Modify Container
 
-        PATCH /organizations/containers/{containerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_organization(self, organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Organization]:
+        PATCH /organizations/containers/{containerUid} (API 3.5.1+)"""
+    async def patch_organization(self, organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Organization]:
         """Modify Organization
 
-        PATCH /organizations/{organizationUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_organization_auto_deployment_settings(self, organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.AutoDeploymentSettings]:
+        PATCH /organizations/{organizationUid} (API 3.5.1+)"""
+    async def patch_organization_auto_deployment_settings(self, organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.AutoDeploymentSettings]:
         """Modify Organization Automatic Deployment Settings
 
-        PATCH /organizations/{organizationUid}/configuration/autodeployment (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_organization_branding_settings(self, organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.BrandingSettings]:
+        PATCH /organizations/{organizationUid}/configuration/autodeployment (API 3.5.1+)"""
+    async def patch_organization_branding_settings(self, organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.BrandingSettings]:
         """Modify Organization Branding Settings
 
-        PATCH /organizations/{organizationUid}/configuration/branding (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_organization_notification_settings(self, organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.NotificationSettings]:
+        PATCH /organizations/{organizationUid}/configuration/branding (API 3.5.1+)"""
+    async def patch_organization_notification_settings(self, organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.NotificationSettings]:
         """Modify Organization Notification Settings
 
-        PATCH /organizations/{organizationUid}/configuration/notification (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_organization_policy_settings(self, organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PolicySettings]:
+        PATCH /organizations/{organizationUid}/configuration/notification (API 3.5.1+)"""
+    async def patch_organization_policy_settings(self, organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PolicySettings]:
         """Modify Organization Policy Settings
 
-        PATCH /organizations/{organizationUid}/configuration/policy (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_aws_account(self, site_uid: str, account_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudAwsAccount]:
+        PATCH /organizations/{organizationUid}/configuration/policy (API 3.5.1+)"""
+    async def patch_public_cloud_aws_account(self, site_uid: str, account_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudAwsAccount]:
         """Modify AWS Account
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/aws/accounts/{accountUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_aws_appliance(self, site_uid: str, appliance_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudAwsAppliance]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/aws/accounts/{accountUid} (API 3.5.1+)"""
+    async def patch_public_cloud_aws_appliance(self, site_uid: str, appliance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudAwsAppliance]:
         """Modify Veeam Backup for AWS Appliance
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/{applianceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_azure_account(self, site_uid: str, account_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudAzureAccount]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/{applianceUid} (API 3.5.1+)"""
+    async def patch_public_cloud_azure_account(self, site_uid: str, account_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudAzureAccount]:
         """Modify Microsoft Azure Account
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/azure/accounts/{accountUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_azure_appliance(self, site_uid: str, appliance_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudAzureAppliance]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/azure/accounts/{accountUid} (API 3.5.1+)"""
+    async def patch_public_cloud_azure_appliance(self, site_uid: str, appliance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudAzureAppliance]:
         """Modify Veeam Backup for Microsoft Azure Appliance
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/azure/appliances/{applianceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_google_account(self, site_uid: str, account_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudGoogleAccount]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/azure/appliances/{applianceUid} (API 3.5.1+)"""
+    async def patch_public_cloud_google_account(self, site_uid: str, account_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudGoogleAccount]:
         """Modify Google Cloud Account
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/google/accounts/{accountUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_google_appliance(self, site_uid: str, appliance_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudGoogleAppliance]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/google/accounts/{accountUid} (API 3.5.1+)"""
+    async def patch_public_cloud_google_appliance(self, site_uid: str, appliance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudGoogleAppliance]:
         """Modify Veeam Backup for Google Cloud Appliance
 
-        PATCH /infrastructure/sites/{siteUid}/publicCloud/google/appliances/{applianceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_public_cloud_guest_os_credentials(self, guest_os_credentials_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudGuestOsCredentials]:
+        PATCH /infrastructure/sites/{siteUid}/publicCloud/google/appliances/{applianceUid} (API 3.5.1+)"""
+    async def patch_public_cloud_guest_os_credentials(self, guest_os_credentials_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudGuestOsCredentials]:
         """Modify Guest OS Credentials Record
 
-        PATCH /infrastructure/sites/publicCloud/guestOsCredentials/{guestOsCredentialsUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_pulse_configuration(self, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PulseConfiguration]:
+        PATCH /infrastructure/sites/publicCloud/guestOsCredentials/{guestOsCredentialsUid} (API 3.5.1+)"""
+    async def patch_pulse_configuration(self, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PulseConfiguration]:
         """Modify VCSP Pulse Configuration
 
-        PATCH /pulse (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_pulse_license(self, license_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PulseLicense]:
+        PATCH /pulse (API 3.5.1+)"""
+    async def patch_pulse_license(self, license_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PulseLicense]:
         """Modify License Managed in VCSP Pulse
 
-        PATCH /pulse/licenses/{licenseUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_pulse_tenant(self, tenant_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PulseTenant]:
+        PATCH /pulse/licenses/{licenseUid} (API 3.5.1+)"""
+    async def patch_pulse_tenant(self, tenant_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PulseTenant]:
         """Modify VCSP Pulse Tenant
 
-        PATCH /pulse/tenants/{tenantUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller(self, reseller_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Reseller]:
+        PATCH /pulse/tenants/{tenantUid} (API 3.5.1+)"""
+    async def patch_report_configuration(self, configuration_id: int, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ReportConfiguration]:
+        """Modify Report Configuration
+
+        PATCH /reports/configurations/{configurationId} (API 3.8+)"""
+    async def patch_reseller(self, reseller_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Reseller]:
         """Modify Reseller
 
-        PATCH /organizations/resellers/{resellerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_license_resource(self, reseller_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerLicenseResource]:
+        PATCH /organizations/resellers/{resellerUid} (API 3.5.1+)"""
+    async def patch_reseller_license_resource(self, reseller_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerLicenseResource]:
         """Modify License Management Resource Allocated to Reseller
 
-        PATCH /organizations/resellers/{resellerUid}/licenseResource (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /organizations/resellers/{resellerUid}/licenseResource (API 3.5.1+)"""
     async def patch_reseller_permissions(self, reseller_uid: str, body: m.JsonPatches, *, select: Any | None = None) -> m.Envelope[m.ResellerPermissions]:
         """Modify Reseller Permissions
 
         PATCH /organizations/resellers/{resellerUid}/permissions (API 3.5.1+, removed after 3.5.1)"""
-    async def patch_reseller_site_backup_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerSiteBackupResource]:
+    async def patch_reseller_site_backup_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerSiteBackupResource]:
         """Modify Reseller Backup Resource
 
-        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/backupResources/{resourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_site_replication_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerSiteReplicationResource]:
+        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/backupResources/{resourceUid} (API 3.5.1+)"""
+    async def patch_reseller_site_replication_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerSiteReplicationResource]:
         """Modify Reseller Replication Resource
 
-        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/replicationResources/{resourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_site_resource(self, reseller_uid: str, site_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerSiteResource]:
+        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/replicationResources/{resourceUid} (API 3.5.1+)"""
+    async def patch_reseller_site_resource(self, reseller_uid: str, site_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerSiteResource]:
         """Modify Reseller Site Resource
 
-        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_site_wan_accelerator_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerSiteWanAcceleratorResource]:
+        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid} (API 3.5.1+)"""
+    async def patch_reseller_site_wan_accelerator_resource(self, reseller_uid: str, site_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerSiteWanAcceleratorResource]:
         """Modify Reseller Cloud WAN Accelerator Resource
 
-        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/wanAcceleratorResources/{resourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_vb365_resource(self, reseller_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerVb365Resource]:
+        PATCH /organizations/resellers/{resellerUid}/sites/{siteUid}/wanAcceleratorResources/{resourceUid} (API 3.5.1+)"""
+    async def patch_reseller_vb365_resource(self, reseller_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerVb365Resource]:
         """Modify Reseller Veeam Backup for Microsoft 365 Resource
 
-        PATCH /organizations/resellers/{resellerUid}/hostedResources/vb365/{resourceUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_reseller_vbr_resource(self, reseller_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ResellerVbrResource]:
+        PATCH /organizations/resellers/{resellerUid}/hostedResources/vb365/{resourceUid} (API 3.5.1+)"""
+    async def patch_reseller_vbr_resource(self, reseller_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ResellerVbrResource]:
         """Modify Reseller Veeam Backup & Replication Server Resource
 
-        PATCH /organizations/resellers/{resellerUid}/hostedResources/vbr/{resourceUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_scheduled_deployment_task_for_agent(self, management_agent_uid: str, task_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ScheduledManagementAgentDeploymentTask]:
+        PATCH /organizations/resellers/{resellerUid}/hostedResources/vbr/{resourceUid} (API 3.6+)"""
+    async def patch_saml2_identity_provider(self, organization_uid: str, identity_provider_name: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Saml2IdentityProviderSettings]:
+        """Modify Organization SAML 2.0 Identity Provider
+
+        PATCH /organizations/{organizationUid}/identityProviders/saml2/{identityProviderName} (API 3.8+)"""
+    async def patch_scheduled_deployment_task_for_agent(self, management_agent_uid: str, task_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ScheduledManagementAgentDeploymentTask]:
         """Modify Management Agent Scheduled Deployment Task
 
-        PATCH /infrastructure/managementAgents/{managementAgentUid}/scheduledDeploymentTasks/{taskUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_scheduled_deployment_task_for_computer(self, computer_uid: str, task_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.ScheduledComputerDeploymentTask]:
+        PATCH /infrastructure/managementAgents/{managementAgentUid}/scheduledDeploymentTasks/{taskUid} (API 3.5.1+)"""
+    async def patch_scheduled_deployment_task_for_computer(self, computer_uid: str, task_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.ScheduledComputerDeploymentTask]:
         """Modify Computer Scheduled Deployment Task
 
-        PATCH /discovery/computers/{computerUid}/scheduledDeploymentTasks/{taskUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_site(self, site_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CloudAgent]:
+        PATCH /discovery/computers/{computerUid}/scheduledDeploymentTasks/{taskUid} (API 3.5.1+)"""
+    async def patch_site(self, site_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CloudAgent]:
         """Modify Site
 
-        PATCH /infrastructure/sites/{siteUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_site_license(self, site_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.SiteLicense]:
+        PATCH /infrastructure/sites/{siteUid} (API 3.5.1+)"""
+    async def patch_site_license(self, site_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.SiteLicense]:
         """Modify Site License
 
-        PATCH /licensing/sites/{siteUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_subscription_plan(self, subscription_plan_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.SubscriptionPlan]:
+        PATCH /licensing/sites/{siteUid} (API 3.5.1+)"""
+    async def patch_subscription_plan(self, subscription_plan_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.SubscriptionPlan]:
         """Modify Subscription Plan
 
-        PATCH /subscriptionPlans/{subscriptionPlanUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_syslog_target(self, syslog_target_id: str, *, select: str | None = None) -> m.Envelope[m.SyslogTarget]:
+        PATCH /subscriptionPlans/{subscriptionPlanUid} (API 3.5.1+)"""
+    async def patch_syslog_target(self, syslog_target_id: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.SyslogTarget]:
         """Modify Syslog Target
 
         PATCH /configuration/syslogTargets/{syslogTargetId} (API 3.7+)"""
-    async def patch_tenant(self, tenant_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.CloudTenant]:
+    async def patch_tenant(self, tenant_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.CloudTenant]:
         """Modify Tenant
 
-        PATCH /infrastructure/sites/tenants/{tenantUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_backup_resource(self, tenant_uid: str, resource_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantBackupResource]:
+        PATCH /infrastructure/sites/tenants/{tenantUid} (API 3.6+)"""
+    async def patch_tenant_backup_resource(self, tenant_uid: str, resource_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantBackupResource]:
         """Modify Tenant Backup Resource
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/backupResources/{resourceUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_replication_resource(self, tenant_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantReplicationResource]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/backupResources/{resourceUid} (API 3.6+)"""
+    async def patch_tenant_replication_resource(self, tenant_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantReplicationResource]:
         """Modify Tenant Replication Resource
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/replicationResources (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_replication_resources_network_appliance(self, tenant_uid: str, appliance_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantReplicationResourceNetworkAppliance]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/replicationResources (API 3.6+)"""
+    async def patch_tenant_replication_resources_network_appliance(self, tenant_uid: str, appliance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantReplicationResourceNetworkAppliance]:
         """Modify Tenant Network Extension Appliance
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/replicationResources/networkextensionAppliance/{applianceUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_traffic_resource(self, tenant_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantTrafficResource]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/replicationResources/networkextensionAppliance/{applianceUid} (API 3.6+)"""
+    async def patch_tenant_traffic_resource(self, tenant_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantTrafficResource]:
         """Modify Tenant Traffic Resource
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/traffic (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_vcd_replication_resource(self, tenant_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantVcdReplicationResource]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/traffic (API 3.6+)"""
+    async def patch_tenant_vcd_replication_resource(self, tenant_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantVcdReplicationResource]:
         """Modify Tenant VMware Cloud Director Replication Resource
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/vcdReplicationResources (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_tenant_vcd_replication_resources_network_appliance(self, tenant_uid: str, appliance_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.TenantReplicationResourceVcdNetworkAppliance]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/vcdReplicationResources (API 3.6+)"""
+    async def patch_tenant_vcd_replication_resources_network_appliance(self, tenant_uid: str, appliance_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.TenantReplicationResourceVcdNetworkAppliance]:
         """Modify Tenant Network Extension Appliance
 
-        PATCH /infrastructure/sites/tenants/{tenantUid}/vcdReplicationResources/networkExtensionAppliance/{applianceUid} (API 3.6+); body: API 3.6-3.6.2 only"""
-    async def patch_user(self, user_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.User]:
+        PATCH /infrastructure/sites/tenants/{tenantUid}/vcdReplicationResources/networkExtensionAppliance/{applianceUid} (API 3.6+)"""
+    async def patch_user(self, user_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.User]:
         """Modify User
 
-        PATCH /users/{userUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_user_backup_resource(self, user_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.UserBackupResource]:
+        PATCH /users/{userUid} (API 3.5.1+)"""
+    async def patch_user_backup_resource(self, user_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.UserBackupResource]:
         """Modify User Backup Resource
 
-        PATCH /users/{userUid}/backupResource (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_v_one_server_license(self, v_one_server_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.VOneServerLicense]:
+        PATCH /users/{userUid}/backupResource (API 3.5.1+)"""
+    async def patch_v_one_server_license(self, v_one_server_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.VOneServerLicense]:
         """Modify Veeam One License
 
-        PATCH /licensing/voneServers/{vOneServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_vb365_backup_job(self, vb365_server_uid: str, vb365_backup_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Vb365BackupJob]:
+        PATCH /licensing/voneServers/{vOneServerUid} (API 3.5.1+)"""
+    async def patch_vb365_backup_job(self, vb365_server_uid: str, vb365_backup_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Vb365BackupJob]:
         """Modify Veeam Backup for Microsoft 365 Backup Job
 
-        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/jobs/backup/{vb365BackupJobUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_vb365_copy_job(self, vb365_server_uid: str, vb365_copy_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Vb365CopyJob]:
+        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/jobs/backup/{vb365BackupJobUid} (API 3.5.1+)"""
+    async def patch_vb365_copy_job(self, vb365_server_uid: str, vb365_copy_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Vb365CopyJob]:
         """Modify Veeam Backup for Microsoft 365 Backup Copy Job
 
-        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/jobs/copy/{vb365CopyJobUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_vb365_microsoft365_organization(self, vb365_server_uid: str, vb365_organization_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Vb365Microsoft365Organization]:
+        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/jobs/copy/{vb365CopyJobUid} (API 3.5.1+)"""
+    async def patch_vb365_microsoft365_organization(self, vb365_server_uid: str, vb365_organization_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Vb365Microsoft365Organization]:
         """Modify Microsoft 365 Organization
 
-        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/Microsoft365/{vb365OrganizationUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_vb365_server_license(self, vb365_server_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.Vb365ServerLicense]:
+        PATCH /infrastructure/vb365Servers/{vb365ServerUid}/organizations/Microsoft365/{vb365OrganizationUid} (API 3.5.1+)"""
+    async def patch_vb365_server_license(self, vb365_server_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Vb365ServerLicense]:
         """Modify Veeam Backup for Microsoft 365 License
 
-        PATCH /licensing/vb365Servers/{vb365ServerUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_vdc_storage_vault(self, vault_id: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.VdcStorageVault]:
+        PATCH /licensing/vb365Servers/{vb365ServerUid} (API 3.5.1+)"""
+    async def patch_vdc_storage_vault(self, vault_id: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.VdcStorageVault]:
         """Modify Storage Vault
 
-        PATCH /vdcVault/storageVaults/{vaultId} (API 3.6.2+); body: API 3.6.2 only"""
-    async def patch_windows_active_directory_based_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsActiveDirectoryBasedDiscoveryRule]:
+        PATCH /vdcVault/storageVaults/{vaultId} (API 3.6.2+)"""
+    async def patch_vlan_configuration(self, vlan_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.VlanConfiguration]:
+        """Modify VLAN Configuration
+
+        PATCH /infrastructure/sites/vlanConfigurations/{vlanUid} (API 3.8+)"""
+    async def patch_windows_active_directory_based_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsActiveDirectoryBasedDiscoveryRule]:
         """Modify Microsoft Entra ID Discovery Rule for Windows
 
-        PATCH /discovery/rules/windows/adBased/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_backup_agent_job(self, backup_agent_uid: str, backup_agent_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsBackupAgentJob]:
+        PATCH /discovery/rules/windows/adBased/{ruleUid} (API 3.5.1+)"""
+    async def patch_windows_backup_agent_job(self, backup_agent_uid: str, backup_agent_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsBackupAgentJob]:
         """Modify Veeam Agent for Microsoft Windows Job
 
-        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsCustomJobConfiguration]:
+        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid} (API 3.5.1+)"""
+    async def patch_windows_backup_agent_job_configuration(self, backup_agent_uid: str, backup_agent_job_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsCustomJobConfiguration]:
         """Modify Configuration of Veeam Agent for Microsoft Windows Job
 
-        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_backup_policy(self, policy_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsBackupPolicy]:
+        PATCH /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid}/configuration (API 3.5.1+)"""
+    async def patch_windows_backup_policy(self, policy_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsBackupPolicy]:
         """Modify Backup Policy for Windows Computers
 
-        PATCH /configuration/backupPolicies/windows/{policyUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_custom_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsCustomDiscoveryRule]:
+        PATCH /configuration/backupPolicies/windows/{policyUid} (API 3.5.1+)"""
+    async def patch_windows_custom_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsCustomDiscoveryRule]:
         """Modify Import-Based Discovery Rule for Windows
 
-        PATCH /discovery/rules/windows/custom/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsDiscoveryRule]:
+        PATCH /discovery/rules/windows/custom/{ruleUid} (API 3.5.1+)"""
+    async def patch_windows_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsDiscoveryRule]:
         """Modify Discovery Rule for Windows
 
-        PATCH /discovery/rules/windows/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
-    async def patch_windows_network_based_discovery_rule(self, rule_uid: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.WindowsNetworkBasedDiscoveryRule]:
+        PATCH /discovery/rules/windows/{ruleUid} (API 3.5.1+)"""
+    async def patch_windows_network_based_discovery_rule(self, rule_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WindowsNetworkBasedDiscoveryRule]:
         """Modify Network-Based Discovery Rule for Windows
 
-        PATCH /discovery/rules/windows/networkBased/{ruleUid} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /discovery/rules/windows/networkBased/{ruleUid} (API 3.5.1+)"""
     async def predownload_backup_server_iso(self, backup_server_uid: str, body: m.VbrIsoPredownloadInput, *, select: str | None = None) -> m.Envelope[m.DeploymentTaskResponse]:
         """Download Veeam Backup & Replication Upgrade Setup File
 
@@ -4715,6 +5167,10 @@ class Api:
         """Send SMTP Server OAuth 2.0 Authorization Request
 
         POST /organizations/{organizationUid}/configuration/notification/oauth2/signin (API 3.5.1+)"""
+    async def preview_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplatePreviewResult]:
+        """Preview Custom Email Template
+
+        POST /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType}/preview (API 3.8+)"""
     async def reboot_discovery_computer(self, computer_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Reboot Discovered Computer
 
@@ -4731,6 +5187,14 @@ class Api:
         """Obtain New Pair of Tokens
 
         POST /authentication/refresh (API 3.5.1+, removed after 3.5.1)"""
+    async def register_dcp(self, body: m.DcpRegistrationRequest) -> m.Envelope[dict[str, _t.Any]]:
+        """Register Veeam Service Provider Console in Veeam DataAI Command Platform
+
+        POST /dcp/registration (API 3.8+)"""
+    async def register_dcp_backup_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServer]:
+        """Register Veeam Backup & Replication Server in Veeam Data Cloud Through Veeam DataAI Command Platform
+
+        POST /dcp/registeredBackupServers (API 3.8+)"""
     async def register_vdc_vault_backup_server(self, backup_server_uid: str, *, select: str | None = None) -> m.Envelope[m.BackupServer]:
         """Register Veeam Backup & Replication Server in Veeam Data Cloud Vault
 
@@ -4739,6 +5203,14 @@ class Api:
         """Delete Site Backup Object
 
         DELETE /infrastructure/sites/backups/{backupUid} (API 3.7+)"""
+    async def remove_dcp_organization(self, dcp_organization_id: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Veeam DataAI Command Platform Organization
+
+        DELETE /dcp/organizations/{dcpOrganizationId} (API 3.8+)"""
+    async def remove_dcp_organization_mapping(self, dcp_organization_id: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Delete Company Mapping of Veeam DataAI Command Platform Organization
+
+        DELETE /dcp/organizations/{dcpOrganizationId}/mapping (API 3.8+)"""
     async def remove_public_cloud_aws_account(self, site_uid: str, account_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Delete AWS Account
 
@@ -4815,6 +5287,10 @@ class Api:
         """Revoke License Managed in VCSP Pulse
 
         POST /pulse/licenses/{licenseUid}/revoke (API 3.5.1+)"""
+    async def save_hosted_agent(self, body: m.HostedAgentLinuxSaveParams, *, select: str | None = None) -> m.Envelope[m.DeploymentInformation]:
+        """Deploy or Update Hosted Linux Management Agent
+
+        POST /deployment/saveHostedAgent (API 3.8+)"""
     async def schedule_install_backup_server_on_discovery_computer(self, computer_uid: str, body: m.VbrScheduledDeploymentConfigurationWithCredentials, *, select: str | None = None) -> m.Envelope[m.ScheduledDeployTaskResponse]:
         """Schedule Veeam Backup & Replication Installation on Discovered Computer
 
@@ -4839,6 +5315,10 @@ class Api:
         """Schedule Veeam ONE Update
 
         POST /infrastructure/voneServers/{vOneServerUid}/scheduledTasks/upgrade (API 3.6+)"""
+    async def send_generated_report(self, report_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Send Generated Report
+
+        POST /reports/{reportUid}/send (API 3.8+)"""
     async def send_invoice(self, invoice_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Send Invoice
 
@@ -4850,15 +5330,19 @@ class Api:
     async def send_welcome_email_to_company(self, company_uid: str, *, body: m.WelcomeEmailOptions | None = None) -> m.Envelope[dict[str, _t.Any]]:
         """Send Welcome Email to Company
 
-        POST /organizations/companies/{companyUid}/welcomeEmail (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /organizations/companies/{companyUid}/welcomeEmail (API 3.5.1+)"""
     async def send_welcome_email_to_reseller(self, reseller_uid: str, *, body: m.WelcomeEmailOptions | None = None) -> m.Envelope[dict[str, _t.Any]]:
         """Send Welcome Email to Reseller
 
-        POST /organizations/resellers/{resellerUid}/welcomeEmail (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /organizations/resellers/{resellerUid}/welcomeEmail (API 3.5.1+)"""
     async def set_backup_agent_settings(self, backup_agent_uid: str, body: m.BackupAgentSettings, *, select: str | None = None) -> m.Envelope[m.BackupAgentSettings]:
         """Replace Veeam Agent for Microsoft Windows Settings
 
         PUT /infrastructure/backupAgents/windows/{backupAgentUid}/settings (API 3.5.1+)"""
+    async def set_custom_email_template(self, organization_uid: str, email_type: str, body: m.CustomEmailTemplateInput, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
+        """Set Custom Email Template
+
+        PUT /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
     async def set_management_agent_credentials(self, management_agent_uid: str, body: m.ManagementAgentCredentials, *, select: str | None = None) -> m.Envelope[m.ManagementAgentCredentials]:
         """Configure Management Agent Credentials
 
@@ -4883,6 +5367,14 @@ class Api:
         """Start Failover Plan
 
         POST /infrastructure/backupServers/failoverplans/{planUid}/start (API 3.5.1+)"""
+    async def start_backup_failover_plan_vm_failback(self, plan_uid: str, body: m.BackupFailoverPlanVmActionInput) -> m.Envelope[dict[str, _t.Any]]:
+        """Start VM Failback
+
+        POST /infrastructure/backupServers/failoverplans/{planUid}/objects/failback (API 3.8+)"""
+    async def start_backup_failover_plan_vm_failover(self, plan_uid: str, body: m.BackupFailoverPlanVmActionInput, *, date_time: str | None = None) -> m.Envelope[dict[str, _t.Any]]:
+        """Start VM Failover
+
+        POST /infrastructure/backupServers/failoverplans/{planUid}/objects/failover (API 3.8+)"""
     async def start_backup_server_job(self, job_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Start Job
 
@@ -4923,6 +5415,10 @@ class Api:
         """Stop Veeam Backup Agent Job
 
         POST /infrastructure/backupAgents/{backupAgentUid}/jobs/{backupAgentJobUid}/stop (API 3.5.1+)"""
+    async def stop_backup_server_instant_recovery_session(self, session_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Stop Instant Recovery Session
+
+        POST /infrastructure/backupServers/instantRecoverySessions/{sessionUid}/stop (API 3.8+)"""
     async def stop_backup_server_job(self, job_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Stop Job
 
@@ -4951,6 +5447,10 @@ class Api:
         """Stop Veeam Agent for Microsoft Windows Job
 
         POST /infrastructure/backupAgents/windows/{backupAgentUid}/jobs/{backupAgentJobUid}/stop (API 3.5.1+)"""
+    async def sync_dcp(self) -> m.Envelope[dict[str, _t.Any]]:
+        """Synchronize Veeam DataAI Command Platform Data
+
+        POST /dcp/sync (API 3.8+)"""
     async def sync_public_cloud_accounts(self) -> m.Envelope[dict[str, _t.Any]]:
         """Synchronize Public Cloud Accounts
 
@@ -4983,6 +5483,14 @@ class Api:
         """Unassign Job from Company
 
         DELETE /infrastructure/backupServers/jobs/{jobUid}/assign (API 3.5.1+)"""
+    async def unassign_backup_server_job_security_role(self, job_uid: str, role_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Revoke Security Role Access to Backup Server Job
+
+        DELETE /infrastructure/backupServers/jobs/{jobUid}/securityRoles/{roleUid} (API 3.8+)"""
+    async def unassign_backup_server_security_role(self, trustee_uid: str, assignment_uid: str) -> m.Envelope[dict[str, _t.Any]]:
+        """Unassign Security Role from Trustee
+
+        DELETE /infrastructure/backupServerSecurity/trustees/{trusteeUid}/roleAssignments/{assignmentUid} (API 3.8+)"""
     async def unassign_company_from_reseller(self, reseller_uid: str, company_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Unassign Company from Reseller
 
@@ -4995,14 +5503,26 @@ class Api:
         """Undo Failover Plan
 
         POST /infrastructure/backupServers/failoverplans/{planUid}/undo (API 3.5.1+)"""
+    async def undo_backup_failover_plan_vm_failback(self, plan_uid: str, body: m.BackupFailoverPlanVmActionInput) -> m.Envelope[dict[str, _t.Any]]:
+        """Undo VM Failback
+
+        POST /infrastructure/backupServers/failoverplans/{planUid}/objects/undoFailback (API 3.8+)"""
+    async def undo_backup_failover_plan_vm_failover(self, plan_uid: str, body: m.BackupFailoverPlanVmActionInput) -> m.Envelope[dict[str, _t.Any]]:
+        """Undo VM Failover
+
+        POST /infrastructure/backupServers/failoverplans/{planUid}/objects/undoFailover (API 3.8+)"""
     async def uninstall_cbt_driver(self, backup_agent_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Uninstall CBT Driver
 
         POST /infrastructure/backupAgents/windows/{backupAgentUid}/uninstallCbtDriver (API 3.5.1+)"""
-    async def uninstall_plugin(self, plugin_id: str) -> m.Envelope[dict[str, _t.Any]]:
+    async def uninstall_plugin(self, plugin_id: str, *, purge_data: bool | None = None) -> m.Envelope[dict[str, _t.Any]]:
         """Uninstall Plugin
 
         DELETE /plugins/{pluginId} (API 3.6+)"""
+    async def unregister_dcp(self) -> m.Envelope[dict[str, _t.Any]]:
+        """Unregister Veeam Service Provider Console from Veeam DataAI Command Platform
+
+        DELETE /dcp/registration (API 3.8+)"""
     async def unregister_vdc_vault_backup_server(self, backup_server_uid: str) -> m.Envelope[dict[str, _t.Any]]:
         """Unregister Veeam Backup & Replication Server from Veeam Data Cloud Vault
 
@@ -5011,11 +5531,11 @@ class Api:
         """Configure Plugin Access Permissions for Management Agents
 
         POST /plugins/{pluginId}/agents (API 3.6+)"""
-    async def update_alarm(self, alarm_uid: str, *, select: str | None = None) -> m.Envelope[m.Alarm]:
+    async def update_alarm(self, alarm_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.Alarm]:
         """Modify Alarm Template
 
         PATCH /alarms/templates/{alarmUid} (API 3.7+)"""
-    async def update_alarm_action(self, alarm_uid: str, action_uid: str, *, select: str | None = None) -> m.Envelope[m.AlarmAction]:
+    async def update_alarm_action(self, alarm_uid: str, action_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.AlarmAction]:
         """Modify Alarm Action
 
         PATCH /alarms/templates/{alarmUid}/actions/{actionUid} (API 3.7+)"""
@@ -5043,18 +5563,26 @@ class Api:
         """Configure Plugin Access Permissions for Organizations
 
         POST /plugins/{pluginId}/organizations (API 3.6+)"""
-    async def update_public_cloud_sql_account(self, sql_account_id: str, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.PublicCloudSqlAccount]:
+    async def update_plugin_agent_access(self, plugin_id: str, agent_id: str, body: m.UpdatePluginAgentAccessRequest) -> m.Envelope[dict[str, _t.Any]]:
+        """Enable or Disable Plugin for Management Agent
+
+        PUT /plugins/{pluginId}/agents/{agentId} (API 3.8+)"""
+    async def update_plugin_limits(self, plugin_id: str, body: m.UpdatePluginLimitsRequest) -> m.Envelope[dict[str, _t.Any]]:
+        """Set Plugin Limits
+
+        POST /plugins/{pluginId}/limits (API 3.8+)"""
+    async def update_public_cloud_sql_account(self, sql_account_id: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.PublicCloudSqlAccount]:
         """Modify Public Cloud SQL Account
 
-        PATCH /infrastructure/sites/publicCloud/sqlAccounts/{sqlAccountId} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /infrastructure/sites/publicCloud/sqlAccounts/{sqlAccountId} (API 3.5.1+)"""
     async def update_site_license(self, site_uid: str, *, select: str | None = None) -> m.Envelope[m.SiteLicense]:
         """Update Site License
 
         POST /licensing/sites/{siteUid}/update (API 3.5.1+)"""
-    async def update_user_login(self, user_uid: str, user_login_id: int, *, select: str | None = None, body: m.JsonPatches | None = None) -> m.Envelope[m.UserLogin]:
+    async def update_user_login(self, user_uid: str, user_login_id: int, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.UserLogin]:
         """Modify User Identity
 
-        PATCH /users/{userUid}/logins/{userLoginId} (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        PATCH /users/{userUid}/logins/{userLoginId} (API 3.5.1+)"""
     async def update_v_one_server_license(self, v_one_server_uid: str, *, select: str | None = None) -> m.Envelope[m.VOneServerLicense]:
         """Update Veeam One License
 
@@ -5067,7 +5595,7 @@ class Api:
         """Update Veeam Backup for Microsoft 365 License
 
         POST /licensing/vb365Servers/{vb365ServerUid}/update (API 3.5.1+)"""
-    async def update_webhook(self, webhook_uid: str, *, select: str | None = None) -> m.Envelope[m.WebhookConfiguration]:
+    async def update_webhook(self, webhook_uid: str, body: m.JsonPatches, *, select: str | None = None) -> m.Envelope[m.WebhookConfiguration]:
         """Modify Webhook
 
         PATCH /configuration/webhooks/{webhookUid} (API 3.7+)"""
@@ -5094,27 +5622,31 @@ class Api:
     async def upload_backup_server_multipart_patch(self, backup_server_uid: str, upload_uid: str, file_stream_uid: str, part_number: int) -> m.Envelope[dict[str, _t.Any]]:
         """Upload Patch File Chunk to Veeam Backup & Replication Server
 
-        POST /infrastructure/backupServers/{backupServerUid}/patch/upload/multipart/uploadPart (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /infrastructure/backupServers/{backupServerUid}/patch/upload/multipart/uploadPart (API 3.5.1+)"""
     async def upload_linux_backup_server_multipart_patch(self, clustered_agent_uid: str, upload_uid: str, file_stream_uid: str, part_number: int) -> m.Envelope[dict[str, _t.Any]]:
         """Upload Patch File Chunk to Veeam Backup & Replication Linux Server
 
-        POST /infrastructure/backupServers/{clusteredAgentUid}/patchLinux/upload/multipart/uploadPart (API 3.6.2+); body: API 3.6.2 only"""
+        POST /infrastructure/backupServers/{clusteredAgentUid}/patchLinux/upload/multipart/uploadPart (API 3.6.2+)"""
     async def upload_public_cloud_multipart_patch(self, site_uid: str, upload_uid: str, part_number: int) -> m.Envelope[dict[str, _t.Any]]:
         """Upload Patch File Chunk to Veeam Backup for Public Clouds Appliances Registered on Veeam Cloud Connect Site
 
-        POST /infrastructure/sites/{siteUid}/publicCloud/appliances/patches/upload/multipart/uploadPart (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /infrastructure/sites/{siteUid}/publicCloud/appliances/patches/upload/multipart/uploadPart (API 3.5.1+)"""
     async def upload_v_one_server_multipart_patch(self, v_one_server_uid: str, upload_uid: str, file_stream_uid: str, part_number: int) -> m.Envelope[dict[str, _t.Any]]:
         """Upload Patch File Chunk to Veeam ONE Server
 
-        POST /infrastructure/voneServers/{vOneServerUid}/patch/upload/multipart/uploadPart (API 3.6+); body: API 3.6-3.6.2 only"""
+        POST /infrastructure/voneServers/{vOneServerUid}/patch/upload/multipart/uploadPart (API 3.6+)"""
     async def username_password_authenticate(self, *, select: Any | None = None) -> m.Envelope[list[m.AuthenticationResult]]:
         """Authenticate with User Name and Password
 
         POST /authentication/usernamepassword (API 3.5.1+, removed after 3.5.1)"""
-    async def validate_existing_public_cloud_aws_appliance_connection(self, site_uid: str, *, select: str | None = None, body: m.PublicCloudAwsAddExistingApplianceInput | None = None) -> m.Envelope[m.PublicCloudApplianceConnectionValidationResult]:
+    async def validate_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplateValidationResult]:
+        """Validate Custom Email Template
+
+        POST /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType}/validate (API 3.8+)"""
+    async def validate_existing_public_cloud_aws_appliance_connection(self, site_uid: str, body: m.PublicCloudAwsAddExistingApplianceInput, *, select: str | None = None) -> m.Envelope[m.PublicCloudApplianceConnectionValidationResult]:
         """Validate Veeam Backup for AWS Appliance
 
-        POST /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/validate (API 3.5.1+); body: API 3.5.1-3.6.2 only"""
+        POST /infrastructure/sites/{siteUid}/publicCloud/aws/appliances/validate (API 3.5.1+)"""
     async def validate_public_cloud_appliance_platform_credentials_for_migration(self, site_uid: str, account_uid: str, *, select: str | None = None) -> m.Envelope[m.ValidatePublicCloudCredentialsForMigrationResult]:
         """Validate Veeam Backup for AWS Appliance Credentials
 

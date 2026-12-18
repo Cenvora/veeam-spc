@@ -18,7 +18,7 @@ Here, auth, version negotiation, pagination, error mapping and the operation tab
 ## Layout
 
 ```
-specs/                      vspc_rest_<X_Y[_Z]>.oas3.json per API version (3.5.1 to 3.7), versions.json maps API to console release
+specs/                      vspc_rest_<X_Y[_Z]>.oas3.json per API version (3.5.1 to 3.8), versions.json maps API to console release
 codegen/gen.py              merges the specs and writes the three generated files (stdlib only)
 crates/veeam-spc-core        Rust client: Config, Client::{connect, call, call_all, logout}
   src/generated.rs          operation table (method, path, params, first/last API version, older paths)
