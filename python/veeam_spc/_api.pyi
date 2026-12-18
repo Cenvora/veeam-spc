@@ -693,7 +693,7 @@ class Api:
         """Delete Company Veeam Backup for Microsoft 365 Resource
 
         DELETE /organizations/companies/{companyUid}/hostedResources/vb365/{vb365ResourceUid} (API 3.5.1+)"""
-    async def delete_custom_email_template(self, organization_uid: str, email_type: str, scope: str) -> m.Envelope[dict[str, _t.Any]]:
+    async def delete_custom_email_template(self, organization_uid: str, email_type: m.EmailTemplateType, scope: m.EmailTemplateScope) -> m.Envelope[dict[str, _t.Any]]:
         """Delete Custom Email Template
 
         DELETE /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
@@ -1103,11 +1103,11 @@ class Api:
         """Get All Active Wizard Proxy Sessions
 
         GET /wizardproxy/sessions (API 3.7+)"""
-    async def get_activity_logs(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None, severity: str | None = None, source: str | None = None, source_kind: str | None = None) -> m.Envelope[list[m.ActivityLog]]:
+    async def get_activity_logs(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: m.ActivityLogKind | None = None, date_sorting_direction: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None, severity: m.ActivityLogSeverity | None = None, source: str | None = None, source_kind: m.ActivityLogSourceKind | None = None) -> m.Envelope[list[m.ActivityLog]]:
         """Get All Activity Log Records
 
         GET /eventLogs/activityLogs (API 3.5.1+)"""
-    async def get_activity_logs_all(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: str | None = None, date_sorting_direction: str | None = None, select: str | None = None, severity: str | None = None, source: str | None = None, source_kind: str | None = None) -> list[m.ActivityLog]:
+    async def get_activity_logs_all(self, *, from_: str | None = None, to: str | None = None, organization_uid: str | None = None, user_uid: str | None = None, activity_log_kind: m.ActivityLogKind | None = None, date_sorting_direction: str | None = None, select: str | None = None, severity: m.ActivityLogSeverity | None = None, source: str | None = None, source_kind: m.ActivityLogSourceKind | None = None) -> list[m.ActivityLog]:
         """Every page of get_activity_logs, concatenated."""
     async def get_alarm(self, alarm_uid: str, *, select: str | None = None) -> m.Envelope[m.Alarm]:
         """Get Alarm Template
@@ -2460,11 +2460,11 @@ class Api:
         """Get Current User
 
         GET /users/me (API 3.5.1+)"""
-    async def get_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
+    async def get_custom_email_template(self, organization_uid: str, email_type: m.EmailTemplateType, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
         """Get Custom Email Template
 
         GET /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
-    async def get_custom_email_templates(self, *, organization_uid: str | None = None, email_type: str | None = None, scope: str | None = None, select: str | None = None) -> m.Envelope[list[m.CustomEmailTemplate]]:
+    async def get_custom_email_templates(self, *, organization_uid: str | None = None, email_type: m.EmailTemplateType | None = None, scope: m.EmailTemplateScope | None = None, select: str | None = None) -> m.Envelope[list[m.CustomEmailTemplate]]:
         """Get All Custom Email Templates
 
         GET /organizations/configuration/notification/emailTemplates (API 3.8+)"""
@@ -2631,11 +2631,11 @@ class Api:
         GET /labels/{labelUid}/assignments (API 3.7+)"""
     async def get_label_assignments_all(self, label_uid: str, *, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.LabelAssignmentTarget]:
         """Every page of get_label_assignments, concatenated."""
-    async def get_labels(self, *, scope: str | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.Label]]:
+    async def get_labels(self, *, scope: m.LabelScope | None = None, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.Label]]:
         """Get All Labels
 
         GET /labels (API 3.7+)"""
-    async def get_labels_all(self, *, scope: str | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.Label]:
+    async def get_labels_all(self, *, scope: m.LabelScope | None = None, filter_: str | None = None, sort: str | None = None, select: str | None = None) -> list[m.Label]:
         """Every page of get_labels, concatenated."""
     async def get_latest_licensing_reports(self, *, filter_: str | None = None, sort: str | None = None, limit: int | None = None, offset: int | None = None, select: str | None = None) -> m.Envelope[list[m.SingleLicenseReport]]:
         """Get Latest License Usage Reports
@@ -2847,7 +2847,7 @@ class Api:
         """Get Mount Server
 
         GET /infrastructure/backupServers/{backupServerUid}/mountServers/{mountServerUid} (API 3.6.2+)"""
-    async def get_mount_servers(self, backup_server_uid: str, *, write_cache_folder_filter: str | None = None, type_filter: str | None = None, is_default_filter: bool | None = None, select: str | None = None) -> m.Envelope[list[m.MountServer]]:
+    async def get_mount_servers(self, backup_server_uid: str, *, write_cache_folder_filter: str | None = None, type_filter: m.BackupServerMountServerType | None = None, is_default_filter: bool | None = None, select: str | None = None) -> m.Envelope[list[m.MountServer]]:
         """Get All Mount Servers Managed by Veeam Backup & Replication Server
 
         GET /infrastructure/backupServers/{backupServerUid}/mountServers (API 3.6.2+)"""
@@ -5167,7 +5167,7 @@ class Api:
         """Send SMTP Server OAuth 2.0 Authorization Request
 
         POST /organizations/{organizationUid}/configuration/notification/oauth2/signin (API 3.5.1+)"""
-    async def preview_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplatePreviewResult]:
+    async def preview_custom_email_template(self, organization_uid: str, email_type: m.EmailTemplateType, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplatePreviewResult]:
         """Preview Custom Email Template
 
         POST /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType}/preview (API 3.8+)"""
@@ -5339,7 +5339,7 @@ class Api:
         """Replace Veeam Agent for Microsoft Windows Settings
 
         PUT /infrastructure/backupAgents/windows/{backupAgentUid}/settings (API 3.5.1+)"""
-    async def set_custom_email_template(self, organization_uid: str, email_type: str, body: m.CustomEmailTemplateInput, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
+    async def set_custom_email_template(self, organization_uid: str, email_type: m.EmailTemplateType, body: m.CustomEmailTemplateInput, *, select: str | None = None) -> m.Envelope[m.CustomEmailTemplate]:
         """Set Custom Email Template
 
         PUT /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType} (API 3.8+)"""
@@ -5639,7 +5639,7 @@ class Api:
         """Authenticate with User Name and Password
 
         POST /authentication/usernamepassword (API 3.5.1+, removed after 3.5.1)"""
-    async def validate_custom_email_template(self, organization_uid: str, email_type: str, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplateValidationResult]:
+    async def validate_custom_email_template(self, organization_uid: str, email_type: m.EmailTemplateType, *, select: str | None = None, body: m.CustomEmailTemplateCheckInput | None = None) -> m.Envelope[m.CustomEmailTemplateValidationResult]:
         """Validate Custom Email Template
 
         POST /organizations/{organizationUid}/configuration/notification/emailTemplates/{emailType}/validate (API 3.8+)"""
