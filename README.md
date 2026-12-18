@@ -24,7 +24,7 @@ The HTTP client, login, token refresh, version negotiation and pagination are wr
 
 | | veeam-spc 0.5 (Python) | veeam-spc 1.1 |
 | --- | --- | --- |
-| Installed, with dependencies | 77.9 MB, 15,925 files | to be measured |
+| Installed, with dependencies | 77.9 MB, 15,925 files | 14.0 MB, 187 files |
 | API versions | one generated package per version | one operation table for all versions |
 | Languages | Python | Python, Go, Rust |
 
