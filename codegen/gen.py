@@ -580,7 +580,11 @@ def gen_pyi(ops: dict[str, Op], versions: list, em: ModelEmitter) -> str:
             continue  # VeeamClient defines these itself
         # A parameter renamed between versions (date-time -> dateTime) is one argument.
         seen: set[str] = set()
-        uniq = [p for p in op.params.values() if not (py_arg(p.name) in seen or seen.add(py_arg(p.name)))]
+        uniq = []
+        for p in op.params.values():
+            if py_arg(p.name) not in seen:
+                seen.add(py_arg(p.name))
+                uniq.append(p)
         req = [p for p in uniq if p.required]
         opt = [p for p in uniq if not p.required]
         body_t = em.ts(op.body_schema, "m.") if op.body == "json" else "Any"
