@@ -179,6 +179,8 @@ def merge(spec_files: list[Path]) -> tuple[dict[str, Op], list[Version]]:
                     continue
                 op_id = o["operationId"]
                 body = o.get("requestBody") or {}
+                if "$ref" in body:  # 3.7 moved shared bodies to components/requestBodies
+                    body = spec["components"]["requestBodies"][body["$ref"].rsplit("/", 1)[-1]]
                 cur = ops.get(op_id)
                 if cur is None:
                     cur = ops[op_id] = Op(
