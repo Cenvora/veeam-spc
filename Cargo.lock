@@ -1327,7 +1327,7 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "veeam-spc-core"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "futures",
  "reqwest",
@@ -1342,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "veeam-spc-ffi"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "serde_json",
  "tokio",
