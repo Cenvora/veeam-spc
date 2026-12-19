@@ -33,6 +33,8 @@ fn cfg(uri: &str, timeout_secs: f64) -> Config {
         verify_tls: false,
         ca_pem: None,
         timeout_secs,
+        follow_redirects: false,
+        max_response_bytes: veeam_spc_core::DEFAULT_MAX_RESPONSE_BYTES,
     }
 }
 
@@ -624,4 +626,78 @@ async fn detect_rest_api_rejects_a_host_with_a_scheme_or_port() {
         .await
         .unwrap_err();
     assert!(matches!(err, Error::Config(_)), "got {err:?}");
+}
+
+/// Redirects are refused by default: the target must never see a request.
+#[tokio::test]
+async fn redirects_are_not_followed_by_default() {
+    let target = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": {} })))
+        .expect(0)
+        .mount(&target)
+        .await;
+    let front = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path(ABOUT))
+        .respond_with(
+            ResponseTemplate::new(302)
+                .insert_header("location", format!("{}/internal", target.uri())),
+        )
+        .mount(&front)
+        .await;
+    let config = Config {
+        api_key: Some("k".to_string()),
+        ..cfg(&front.uri(), 5.0)
+    };
+    let client = Client::connect(config).await.unwrap();
+    let err = client
+        .call("GetAboutInformation", &Map::new(), None)
+        .await
+        .unwrap_err();
+    assert!(matches!(err, Error::Api { status: 302, .. }), "got {err:?}");
+}
+
+/// A response over the limit fails fast instead of being buffered.
+#[tokio::test]
+async fn oversized_responses_are_refused() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path(ABOUT))
+        .respond_with(ResponseTemplate::new(200).set_body_string("x".repeat(4096)))
+        .mount(&server)
+        .await;
+    let config = Config {
+        api_key: Some("k".to_string()),
+        max_response_bytes: 1024,
+        ..cfg(&server.uri(), 5.0)
+    };
+    let client = Client::connect(config).await.unwrap();
+    let err = client
+        .call("GetAboutInformation", &Map::new(), None)
+        .await
+        .unwrap_err();
+    assert!(matches!(err, Error::TooLarge(1024)), "got {err:?}");
+}
+
+/// Zero lifts the limit.
+#[tokio::test]
+async fn zero_max_response_bytes_means_no_limit() {
+    let server = MockServer::start().await;
+    let big = json!({ "data": { "pad": "x".repeat(4096) } });
+    Mock::given(method("GET"))
+        .and(path(ABOUT))
+        .respond_with(ResponseTemplate::new(200).set_body_json(big))
+        .mount(&server)
+        .await;
+    let config = Config {
+        api_key: Some("k".to_string()),
+        max_response_bytes: 0,
+        ..cfg(&server.uri(), 5.0)
+    };
+    let client = Client::connect(config).await.unwrap();
+    client
+        .call("GetAboutInformation", &Map::new(), None)
+        .await
+        .unwrap();
 }

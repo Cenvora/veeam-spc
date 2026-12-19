@@ -16,6 +16,8 @@ class Client:
         verify_tls: bool = True,
         ca_pem: str | None = None,
         timeout: float = 30.0,
+        follow_redirects: bool = False,
+        max_response_bytes: int = 16777216,
     ) -> Client: ...
     @property
     def api_version(self) -> str: ...

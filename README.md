@@ -120,7 +120,7 @@ async with VeeamClient(base_url, username=username, password=password) as vspc:
     ...
 ```
 
-If you leave `api_version` unset, the client reads the console release from `GET /api/v3/about` after logging in and uses the API version that release serves (a console newer than this library gets the newest version it knows). Pass `api_version="3.6.2"` to pin one. Every request sends it in the `X-Client-Version` header. `verify_ssl` takes `True`, `False`, a CA bundle path or an `ssl.SSLContext`, as in 0.x; `ca_pem="-----BEGIN CERTIFICATE-----..."` trusts a certificate given as text.
+If you leave `api_version` unset, the client reads the console release from `GET /api/v3/about` after logging in and uses the API version that release serves (a console newer than this library gets the newest version it knows). Pass `api_version="3.6.2"` to pin one. Every request sends it in the `X-Client-Version` header. `verify_ssl` takes `True`, `False`, a CA bundle path or an `ssl.SSLContext`, as in 0.x; `ca_pem="-----BEGIN CERTIFICATE-----..."` trusts a certificate given as text. Redirects are refused by default (`follow_redirects=True` allows them for a server you trust), and each response body is capped at 16 MiB (`max_response_bytes=0` lifts the cap). The Go client has the same two settings, `FollowRedirects` and `MaxResponseBytes`.
 
 To log in with an API key (or an existing access token) instead of a password, pass `token="..."` and leave out the username and password. It is sent as a bearer token and never refreshed.
 

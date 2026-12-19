@@ -46,6 +46,11 @@ type Config struct {
 	// CAPEM is extra PEM CA certificate(s) to trust, e.g. the VSPC server's own.
 	CAPEM   string
 	Timeout time.Duration // per request; zero means 30s
+	// FollowRedirects lets the client follow HTTP redirects. The default (false)
+	// refuses them, so a redirect cannot send requests to a host you did not name.
+	FollowRedirects bool
+	// MaxResponseBytes caps each response body. Zero means 16 MiB; negative means no limit.
+	MaxResponseBytes int64
 	// OnSpecMismatch is called when a typed method's response has a value of a
 	// different type than the API spec says (that field is left empty or zero
 	// and the rest of the response still decodes). It reports the first such
@@ -196,11 +201,18 @@ func Connect(ctx context.Context, cfg Config) (*Client, error) {
 		timeout = 30 * time.Second
 	}
 	conf := map[string]any{
-		"base_url":     cfg.BaseURL,
-		"username":     cfg.Username,
-		"password":     cfg.Password,
-		"verify_tls":   !cfg.InsecureSkipVerify,
-		"timeout_secs": timeout.Seconds(),
+		"base_url":         cfg.BaseURL,
+		"username":         cfg.Username,
+		"password":         cfg.Password,
+		"verify_tls":       !cfg.InsecureSkipVerify,
+		"timeout_secs":     timeout.Seconds(),
+		"follow_redirects": cfg.FollowRedirects,
+	}
+	switch {
+	case cfg.MaxResponseBytes < 0:
+		conf["max_response_bytes"] = 0
+	case cfg.MaxResponseBytes > 0:
+		conf["max_response_bytes"] = cfg.MaxResponseBytes
 	}
 	if cfg.APIKey != "" {
 		conf["api_key"] = cfg.APIKey

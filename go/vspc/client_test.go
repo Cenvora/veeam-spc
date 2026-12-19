@@ -236,3 +236,53 @@ func TestSupports(t *testing.T) {
 		}
 	}
 }
+
+func TestRedirectsRefusedByDefault(t *testing.T) {
+	var hits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		_, _ = w.Write([]byte(`{"data":{}}`))
+	}))
+	defer target.Close()
+	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL+"/internal", http.StatusFound)
+	}))
+	defer front.Close()
+	c, err := vspc.Connect(context.Background(), vspc.Config{BaseURL: front.URL, APIKey: "k", APIVersion: "3.7"})
+	if err != nil {
+		t.Fatalf("connect with a pinned version makes no request: %v", err)
+	}
+	_, err = c.Call(context.Background(), "GetAboutInformation", nil, nil)
+	var e *vspc.Error
+	if !errors.As(err, &e) || e.Status != http.StatusFound {
+		t.Fatalf("want the 302 reported as an error, got %#v", err)
+	}
+	if hits.Load() != 0 {
+		t.Fatalf("redirect target was requested %d times", hits.Load())
+	}
+}
+
+func TestMaxResponseBytes(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"data":{"pad":"` + strings.Repeat("x", 4096) + `"}}`))
+	}))
+	defer srv.Close()
+	call := func(max int64) error {
+		c, err := vspc.Connect(context.Background(), vspc.Config{BaseURL: srv.URL, APIKey: "k", APIVersion: "3.7", MaxResponseBytes: max})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = c.Call(context.Background(), "GetAboutInformation", nil, nil)
+		return err
+	}
+	var e *vspc.Error
+	if err := call(1024); !errors.As(err, &e) || !strings.Contains(e.Message, "limit") {
+		t.Fatalf("over the cap: %#v", err)
+	}
+	if err := call(0); err != nil {
+		t.Fatalf("default cap should allow 4 KiB: %v", err)
+	}
+	if err := call(-1); err != nil {
+		t.Fatalf("negative means unlimited: %v", err)
+	}
+}

@@ -51,7 +51,7 @@ fn error_json(err: &Error) -> Value {
         | Error::UnknownOperation(_)
         | Error::UnknownParam { .. }
         | Error::MissingArgument { .. } => "argument",
-        Error::Transport(_) | Error::VersionDetection(_) => "transport",
+        Error::Transport(_) | Error::TooLarge(_) | Error::VersionDetection(_) => "transport",
         _ => "other",
     };
     let mut e = json!({ "kind": kind, "message": err.to_string() });
