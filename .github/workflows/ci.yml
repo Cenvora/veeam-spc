@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - uses: actions/setup-go@v7
         with:
           go-version-file: go/go.mod
@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - run: pip install ruff ty pytest "pydantic>=2.11,<3"  # ty resolves these imports
       - run: ruff format --check .
       - run: ruff check .
