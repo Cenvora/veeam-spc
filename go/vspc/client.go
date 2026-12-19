@@ -65,7 +65,7 @@ type Error struct {
 	Kind    string `json:"kind"`
 	Message string `json:"message"`
 	Status  int    `json:"status,omitempty"` // HTTP status, when there was a response
-	Code    string `json:"code,omitempty"`   // VSPC errorCode, for kind "api"
+	Code    string `json:"code,omitempty"`   // VSPC errorCode for kind "api"; "timeout" for a request that timed out; "version_detection" when the server version could not be read
 }
 
 func (e *Error) Error() string { return e.Message }

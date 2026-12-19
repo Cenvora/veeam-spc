@@ -12,6 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/Cenvora/veeam-spc/go/vspc"
 )
@@ -284,5 +285,26 @@ func TestMaxResponseBytes(t *testing.T) {
 	}
 	if err := call(-1); err != nil {
 		t.Fatalf("negative means unlimited: %v", err)
+	}
+}
+
+func TestTimeoutCode(t *testing.T) {
+	done := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+		}
+	}))
+	defer srv.Close()
+	defer close(done)
+	c, err := vspc.Connect(context.Background(), vspc.Config{BaseURL: srv.URL, APIKey: "k", APIVersion: "3.7", Timeout: 300 * time.Millisecond})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = c.Call(context.Background(), "GetAboutInformation", nil, nil)
+	var e *vspc.Error
+	if !errors.As(err, &e) || e.Kind != "transport" || e.Code != "timeout" {
+		t.Fatalf("want transport/timeout, got %#v", err)
 	}
 }

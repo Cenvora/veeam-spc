@@ -58,8 +58,12 @@ fn error_json(err: &Error) -> Value {
     if let Some(status) = err.status() {
         e["status"] = json!(status);
     }
-    if let Error::Api { code, .. } = err {
-        e["code"] = json!(code);
+    match err {
+        Error::Api { code, .. } => e["code"] = json!(code),
+        // reqwest's message does not say a request timed out; callers branch on this code instead.
+        Error::Transport(t) if t.is_timeout() => e["code"] = json!("timeout"),
+        Error::VersionDetection(_) => e["code"] = json!("version_detection"),
+        _ => {}
     }
     e
 }
