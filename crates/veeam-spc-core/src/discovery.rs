@@ -73,7 +73,12 @@ pub async fn detect_rest_api(
     } else {
         ports
     };
-    let http = build_http(opts.verify_tls, opts.ca_pem.as_deref(), opts.timeout_secs)?;
+    let http = build_http(
+        opts.verify_tls,
+        opts.ca_pem.as_deref(),
+        opts.timeout_secs,
+        false,
+    )?;
     let bases = ports
         .iter()
         .map(|port| parse_base(&format!("https://{host}:{port}")).map(|base| (*port, base)))
@@ -116,6 +121,7 @@ pub(crate) fn build_http(
     verify_tls: bool,
     ca_pem: Option<&str>,
     timeout_secs: f64,
+    follow_redirects: bool,
 ) -> Result<reqwest::Client> {
     // ring keeps the build free of cmake/nasm (aws-lc) on every platform we ship.
     // Its provider lacks post-quantum key exchange, which VSPC servers do not offer.
@@ -128,6 +134,11 @@ pub(crate) fn build_http(
     let mut builder = reqwest::Client::builder()
         .timeout(timeout)
         .user_agent(concat!("veeam-spc-core/", env!("CARGO_PKG_VERSION")))
+        .redirect(if follow_redirects {
+            reqwest::redirect::Policy::default()
+        } else {
+            reqwest::redirect::Policy::none()
+        })
         .tls_danger_accept_invalid_certs(!verify_tls);
     if let Some(pem) = ca_pem {
         for cert in reqwest::Certificate::from_pem_bundle(pem.as_bytes())
@@ -183,7 +194,7 @@ mod tests {
         let preferred = serving(true).await;
         let other = serving(true).await;
         let silent = serving(false).await;
-        let http = build_http(false, None, 5.0).unwrap();
+        let http = build_http(false, None, 5.0, false).unwrap();
         let base = |s: &MockServer| Url::parse(&s.uri()).unwrap();
         let bases = [
             (1, base(&silent)),
@@ -197,7 +208,7 @@ mod tests {
         let closed = [(9, Url::parse("http://127.0.0.1:9").unwrap())];
         assert_eq!(pick_endpoint(&http, &closed).await, None);
         assert!(parse_base("ftp://x").is_err());
-        assert!(build_http(true, None, 0.0).is_err());
+        assert!(build_http(true, None, 0.0, false).is_err());
     }
 
     #[test]

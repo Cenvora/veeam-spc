@@ -278,6 +278,8 @@ class VeeamClient(_Base):
 
     ``api_version`` defaults to the one the server's release (from ``/about``) maps to. ``verify_ssl`` is a
     bool, a CA bundle path or an ``ssl.SSLContext``; ``ca_pem`` adds a CA as PEM text.
+    Redirects are refused unless ``follow_redirects=True``; ``max_response_bytes`` caps each
+    response body (``0`` lifts the limit).
     Log in with ``await vc.connect()``; any call also logs in if that has not happened yet.
     """
 
@@ -292,6 +294,8 @@ class VeeamClient(_Base):
         timeout: Any = DEFAULT_TIMEOUT,
         *,
         ca_pem: str | None = None,
+        follow_redirects: bool = False,
+        max_response_bytes: int = 16 * 1024 * 1024,
     ) -> None:
         if api_version is not None and api_version not in KNOWN_VERSIONS:
             raise ValueError(f"Unsupported API version: {api_version}")
@@ -306,6 +310,8 @@ class VeeamClient(_Base):
         self.timeout = timeout
         self._verify_tls, self._ca_pem = _tls_options(verify_ssl, ca_pem)
         self._core: _core.Client | None = None
+        self.follow_redirects = follow_redirects
+        self.max_response_bytes = max_response_bytes
         self._connect_lock = asyncio.Lock()
 
     @staticmethod
@@ -331,6 +337,8 @@ class VeeamClient(_Base):
                     verify_tls=self._verify_tls,
                     ca_pem=self._ca_pem,
                     timeout=_timeout_seconds(self.timeout),
+                    follow_redirects=self.follow_redirects,
+                    max_response_bytes=self.max_response_bytes,
                 )
         return self
 

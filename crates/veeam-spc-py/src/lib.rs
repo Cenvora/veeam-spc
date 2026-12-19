@@ -51,7 +51,9 @@ fn to_py(err: core::Error) -> PyErr {
                 | core::Error::UnknownParam { .. }
                 | core::Error::MissingArgument { .. }
                 | core::Error::Config(_) => errors.getattr("ArgumentError")?.call1((msg,))?,
-                core::Error::Transport(_) | core::Error::VersionDetection(_) => {
+                core::Error::Transport(_)
+                | core::Error::TooLarge(_)
+                | core::Error::VersionDetection(_) => {
                     errors.getattr("TransportError")?.call1((msg,))?
                 }
                 _ => errors.getattr("VeeamError")?.call1((msg,))?,
@@ -82,7 +84,7 @@ struct Client {
 #[pymethods]
 impl Client {
     #[staticmethod]
-    #[pyo3(signature = (base_url, username=None, password=None, *, api_key=None, api_version=None, verify_tls=true, ca_pem=None, timeout=30.0))]
+    #[pyo3(signature = (base_url, username=None, password=None, *, api_key=None, api_version=None, verify_tls=true, ca_pem=None, timeout=30.0, follow_redirects=false, max_response_bytes=core::DEFAULT_MAX_RESPONSE_BYTES))]
     #[allow(clippy::too_many_arguments)]
     fn connect<'py>(
         py: Python<'py>,
@@ -94,6 +96,8 @@ impl Client {
         verify_tls: bool,
         ca_pem: Option<String>,
         timeout: f64,
+        follow_redirects: bool,
+        max_response_bytes: u64,
     ) -> PyResult<Bound<'py, PyAny>> {
         let config = core::Config {
             base_url,
@@ -104,6 +108,8 @@ impl Client {
             verify_tls,
             ca_pem,
             timeout_secs: timeout,
+            follow_redirects,
+            max_response_bytes,
         };
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
             let inner = core::Client::connect(config).await.map_err(to_py)?;
